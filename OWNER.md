@@ -1,32 +1,40 @@
 # Where QOR OS stands
 
-For Andrew, 20 November 2026. The 30-file reviewed checkpoint is committed and
-pushed as `e781cf6` on `fix/native-play-clock-waits`. PR (pull request) #10 remains
-open/draft. At that checkpoint, hosted Lint, Security and Homepage checks pass; Build fails
-Release readiness because Windows/Linux Qt jobs skip. Their isolation gates
-remain unchanged. Thirteen other registered worktrees were verified clean.
+For Andrew, 22 November 2026, isolated intake only:
+`X:/REPOZ/QOR-OS-related-intake-20261121`, branch
+`intake/qor-related-20261121`, parent `3a6829b`. Local checkpoint scope: four
+original QOR ID fixture/test files, their two proven changelog entries and this
+handoff. Mixed intake/roadmap documents, imported/quarantined components and
+other pending work are excluded. Nothing is pushed or merged.
 
-The next Qonsole source slice adds opt-in read-only snapshots of its own Raw
-Input (controller event) registration and focus gate. Fourteen Qt fixture results,
-two-program hardening and actual enabled/default-off controls pass. Ordinary
-Windows Enter/sample/Escape restores the accessible Home focus; both apps exit 0.
-Readback observes gamepad usage 1/5 at the requested window, but reports flags 0
-versus requested DEVNOTIFY 8192. Strict full-match remains false. Notification
-semantics, real USB input and reconnect are unqualified; no controller was
-impersonated or physical action requested. Full binary fingerprint/commands:
-`apps/qonsole/README.md`; evidence: `build/development-2026-11-20/session-08/`.
+Fresh focused Node (JavaScript runtime) checks pass 23/23, zero failed/skipped:
+13 server-projection plus 10 A/B/local library/session checks. The source hashes
+match the earlier 23/23 receipt. Ownership uses trusted authority plus UUID
+(universally unique identifier) `sub` from `/oauth/userinfo`; mutable `qor_id` is
+display data. Missing or mismatched issuer/client/context fails closed. Fixtures
+retain account boundaries and reject late replies after switch/logout/expiry.
+They model a trusted server context; no token verification, real sign-in,
+application-server resolver, database, product window or physical proof exists.
 
-The old `b474280e...` normal executable, `6de2f01d...` candidate and private
-staging remain preserved. The combined Python checkpoint passes 124 methods;
-the unwired Pi draft has no production profile or image acceptance. The premium
-C++/Qt Linux desktop, Prism, QQ Studio/Player, two stores, media and shared device
-editions remain the masterplan. Demiurge/QOR ID/Auth integration code, QPi device
-execution and recovery stay on hold. No erasure, kernel boot/install, deployment,
-console support or migration is authorized by these local checks.
+The owner's supplied carryover comparison remains source-review evidence:
+QQ 168/168 same-path, 72 material differences; Media 98/98, 20 reviewed target
+changes, none establishing missing functionality; ARQADE 121/296, with 110
+Qt/game + 22 test/support + 164 mostly web/API/config historical paths. Unmatched
+paths do not prove missing desktop features; auth/Launcher path absence does
+not exclude relocated seams. Runtime parity and full merge are not established.
+The fuller canonical comparison/matrix documents remain pending separately.
 
-Original Studio/software-renderer failures and 97 image outliers remain open.
-Historical kernel/recovery receipts are linked by `image/README.md`; they were
-not rerun. Linux/product, physical, clean-PC, distribution and Release gates are
-unverified. Next: finish the native flag/notification evidence, then coordinate
-real wired-controller testing; continue software-only work when external gates
-are unavailable, without weakening their assertions or resource limits.
+The private service candidate and attribution hold are untouched. Disposable
+PostgreSQL 16 / Redis 7.4 / locked Rust / original 25-migration acceptance remains
+unrun. The selected future MediaLink handshake/playback-focus cases require a
+qualified source/binary-identified Qt build, display/input/audio isolation,
+QOR coordination, sustained admission and the unchanged live 3,072-MiB RAM floor.
+No build, GUI, service, device or other runtime work ran in this checkpoint.
+Original Studio failures, Ever Rift blank playfield, draft PR #10 and required
+Linux/CI (continuous integration)/Release gates remain open.
+
+Exact allowlist, ownership proof, fresh tests, staged checks, read-only primary
+inventory, local commit result and bounded repository survey:
+`build/local-checkpoint-20261122/session-01/`. The primary checkout's files/index
+are preserved; other worktrees were inventoried, not operated. This checkpoint
+adds no permission for runtime, cutover, deployment or publication.

@@ -9,6 +9,22 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- **Stage a clean-room server identity projection fixture.** No application-server
+  seam is present here, so production wiring remains absent. The fixture maps
+  trusted `/oauth/userinfo` UUID subjects, with verified server-context issuer,
+  expected client and confidential-client authentication evidence. Mutable QOR ID
+  handles are display data; legacy profile fallback and untrusted claims fail
+  closed. Thirteen new checks plus ten unchanged A/B/session checks pass. This
+  mapping performs no token verification; server secrets stay outside its API,
+  and attribution/service acceptance gates remain open.
+
+- **Exercise synthetic account-library isolation offline.** A test-only ARQADE
+  fixture keeps A, B and local libraries separate by synthetic authority/subject,
+  clears the previous account on selection, rejects late request generations
+  after switch/logout and resets missing or expired sessions to local. Ten
+  focused Node tests pass. No service import, auth/network/database execution,
+  native game launch or production wiring; the reference attribution hold stays.
+
 - **Observe the running Qonsole input registration without controller emulation.**
   An opt-in child-only diagnostic reads the process's own Raw Input registrations
   and focus gate at startup/focus changes, with no timer or device output.
