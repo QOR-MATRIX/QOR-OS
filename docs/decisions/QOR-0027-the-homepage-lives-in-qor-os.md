@@ -1,6 +1,6 @@
 # QOR-0027: The homepage lives in QOR OS
 
-- **Status:** Accepted
+- **Status:** Accepted for the ecosystem homepage. [QOR-0029](QOR-0029-qoros-info-os-website.md) adds the independently built OS website.
 - **Date:** 2026-11-13
 - **Deciders:** the owner, explicitly naming QOR-MATRIX/QOR-OS and Astra Matrix / QOR
 - **Relates to:** [QOR-0002](QOR-0002-one-repository-from-qtos-and-demiurge.md),

@@ -8,6 +8,7 @@ apply. A document not indexed here (or a product's own README) is not current.
 | Document | Read it to… |
 |----------|-------------|
 | [../OWNER.md](../OWNER.md) | see where QOR OS stands, on one page |
+| [QOROS.info site guide](../site/os/README.md) | run the OS website locally and review the public artifact, identity, licensing and private storage boundaries |
 | [../README.md](../README.md) | enter the project and distinguish its targets from verified builds |
 | [../AGENTS.md](../AGENTS.md), [../CLAUDE.md](../CLAUDE.md) | follow the project instructions; preserved independently of status updates |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md), [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [pull-request template](../.github/PULL_REQUEST_TEMPLATE.md) | follow contribution and review practice |

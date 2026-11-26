@@ -1,6 +1,6 @@
 # QOR-0026: QORSYNC.DEV is the public domain
 
-- **Status:** Accepted
+- **Status:** Accepted for the ecosystem and services. [QOR-0029](QOR-0029-qoros-info-os-website.md) supersedes the OS website hostname.
 - **Date:** 2026-11-13
 - **Decider:** the owner; service subdomains explicitly retained
 - **Relates to:** [QOR-0001](QOR-0001-one-rulebook-and-one-decision-log.md),

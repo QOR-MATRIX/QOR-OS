@@ -111,7 +111,9 @@ From Demiurge's rules and
 
 ## 5. Language
 
-Public first-party addresses use **QORSYNC.DEV** and its approved service
+The QOR OS website uses **QOROS.info** (hostname `qoros.info`) under
+[QOR-0029](docs/decisions/QOR-0029-qoros-info-os-website.md). The ecosystem
+homepage and first-party service addresses use **QORSYNC.DEV** and its approved service
 subdomains ([QOR-0026](docs/decisions/QOR-0026-qorsync-is-the-public-domain.md)).
 The project repository is `QOR-MATRIX/QOR-OS`. Never reintroduce retired website
 hosts, including in examples or historical copy. Preserve accurate upstream

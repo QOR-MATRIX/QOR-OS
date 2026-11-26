@@ -1,5 +1,11 @@
 # Where QOR OS stands
 
+**26 November 2026 · PC Alpha.** Source `7ee11aa` adds offline local account creation and Prism password verification. Windows ran the installer and unlock fixtures and the Hello Lumen starter. The next OS check needs a licensed Linux Qt device payload in a disposable virtual machine, followed by offline login, input and a media-free reboot. [Image acceptance](image/README.md#pc-alpha-installer-and-system-updates-acceptance)
+
+[QOROS.info](site/os/README.md) has a separate public web build and synthetic account checks. Official downloads, hosted checkout and device delivery await qualification. Social awaits the trusted Launcher publisher. Windows Launcher has executed zero of eight fixtures.
+
+## Earlier intake handoff
+
 For Andrew, 22 November 2026, isolated intake only:
 `X:/REPOZ/QOR-OS-related-intake-20261121`, branch
 `intake/qor-related-20261121`, parent `3a6829b`. Local checkpoint scope: four

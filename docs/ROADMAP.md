@@ -927,6 +927,13 @@ Studio running inside Prism.
 television at 60 Hz, and plays a Steam game and Orb Run from the
 controller-first Home.
 
+- [ ] First PC Alpha install: branded x86-64 VM boot, Standard offline local-account setup,
+  guarded install, then a media-free reboot into authenticated Prism. November 8 proved
+  the installer and welcome. Commit `7ee11aa` adds local console account creation, the
+  Fedora login handoff and Prism reauthentication. Build the device payload and prove the installed session. [Installer and System Updates acceptance](../image/README.md#pc-alpha-installer-and-system-updates-acceptance)
+  sequences Try This PC, the expanded disk preview, optional five-PC Ultimate enrollment
+  and automatic signed package delivery after device authorization. QOROS.info tracks the private
+  Alpha record and developer starter in a [separate web build](../site/os/README.md).
 - [ ] The image on Fedora Atomic with bootc: NVIDIA's open kernel modules for every RTX card, Mesa, the QOR OS layer ([QOR-0004](decisions/QOR-0004-the-base-image-is-fedora-atomic.md), [image/](../image/README.md))
 - [ ] Secure Boot with QOR OS's own key; image updates with rollback (`bootc upgrade`, a forced rollback tested)
 - [ ] **Prism's own KMS backend** ([QOR-0005](decisions/QOR-0005-every-display-at-its-own-refresh.md)):

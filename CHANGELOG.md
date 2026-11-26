@@ -9,6 +9,9 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- Added the opt-in Fedora local-account session, Prism password reauthentication, VM partition-plan confirmation and on-demand PC checks. The Hello Lumen starter now builds in-tree. Installed graphical login awaits a qualified Linux VM.
+- Added an independently built QOROS.info public site and private web candidate workflow. Account, purchase, device and Social fixtures run locally. Service activation and image publication remain pending.
+
 - Added a read-only QOR.Services view of QOR ID and Social. Social waits for a
   current server welcome. The live Launcher publisher is still pending.
 

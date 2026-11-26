@@ -166,6 +166,61 @@ interface. The general services bus does not authenticate that owner.
 See the [receiver](../services/qml/socialsession.h), [Core pin](../core/CMakeLists.txt)
 and [Launcher validation note](QOR-ID-LAUNCHER-VALIDATION-2026-11-26.md).
 
+### Owner-bound publisher for upstream review
+
+Launcher host reference `15d4766`, Core pin `6a4822d`. The proposed publisher
+belongs to `tools/qor-launcher/src-tauri/src/lib.rs::AppState`, beside the
+identity lifecycle and the existing `social_connect` and `SocialEvents` adapter.
+The private candidate's `AppState::qor_id_status_v1` reads an in-process
+validation observation. The pinned `core/src/bridge.rs` exports version, call
+and free. Its `core/src/commands.rs::call` dispatches four synchronous queries
+and has no handle to that running owner. Loading another copy of Core in Prism
+would create no such handle.
+
+Proposed upstream contract and acceptance, before wiring an app entry:
+
+1. Register one versioned, read-only observer with the authenticated Launcher
+   host. Atomically subscribe and deliver the initial status for the current
+   owner, then serialize updates on that subscription. Give the host a way to
+   cancel the subscription and drain or invalidate queued deliveries. Start
+   unavailable on attachment or reattachment. An initial ready snapshot requires
+   an accepted welcome recorded for that same current owner and socket. On
+   close, reset the receiver even if the last message said active. Host and connection tickets are local
+   callback bookkeeping. No subject, handle, endpoint, token, reason string
+   or message body crosses to Prism.
+2. Publish from the lifecycle that establishes or retires validation. Capture
+   the owner before restore/refresh work, recheck it at completion and withdraw
+   active at expiry even while the socket is idle. Retire it before switching
+   profiles or starting sign-out cleanup. Publish signed out only after the
+   explicit local decision completes. A socket's `Status::SignedOut` alone
+   cannot make that decision.
+3. Extend `tools/qor-launcher/core/src/social.rs::Social::run` at each call to
+   `session` with a per-attempt observer or equivalent start/end scope. Today
+   the loop reuses one `Events` object, and token-expired retries may start
+   without a fresh `Connecting` status. Retire the attempt on every end path.
+   Adapt the existing `Events::{status,welcome,event}` in Launcher. Only
+   `converse` receiving the current server welcome opens delivery. Project
+   the allowlisted `message.created` as a content-free change signal. Other
+   events and late callbacks have no effect. The host retains all socket and
+   credential operations.
+4. Add upstream synthetic cases in the host's `src-tauri/src/lib.rs` test
+   module and `tools/qor-launcher/core/src/social/tests.rs`. Queue A's welcome and message, switch to B, complete A's work, then
+   run B through connected-without-welcome, welcome and one message. Expect
+   readiness only at B's welcome and one revision. Exercise silent expiry,
+   token-expired retry, sign-out, subscriber disappearance and reconnect during
+   the initial snapshot. Old events must never reopen delivery. Inspect every
+   exported field. Keep the cross-platform receiver test
+   [tst_socialsession](../tests/services/tst_socialsession.cpp) separate from
+   a future two-process test of the actual publisher, ordered delivery and
+   owner loss.
+
+The authenticated host-to-Prism subscription and its disconnect notification
+still require an upstream transport decision. The current Qt services bus and
+Tauri UI event broadcasts do not establish this boundary. Review the host
+adapter and compatible Core change upstream before considering a pin update.
+
+Receiver commit `a721b4e` has four synthetic Windows Qt cases. Neither the current Linux host subscription nor a two-process Linux test has run. The [web preview](../site/os/README.md) uses the same service method names in its synthetic conversation checks. The Launcher’s separate frozen Windows dependency graphs resolved to 355 and 863 packages. Execution remains at **0 of 8** fixtures pending an approved disposable guest and offline transfer.
+
 ## Using services from QML
 
 ```qml

@@ -1,5 +1,7 @@
 # QOR OS homepage
 
+The independent [QOROS.info app](os/README.md) has its own build and private candidate workflow. Keep it outside `dist/` and the existing hosting binding.
+
 This folder is the canonical QORSYNC.DEV homepage source (QOR-0027). The existing
 Vercel project is Astra Matrix / qor, building this repository's `site/` directory.
 `hosting.json` records the non-secret expected binding; local linkage is not proof

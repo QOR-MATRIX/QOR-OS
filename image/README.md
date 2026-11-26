@@ -2445,6 +2445,104 @@ Actual firmware/menu/OS splash, graphics fallback, prompts, multiple displays,
 initramfs inclusion, rollback and the splash-to-greeter handoff still need real image/VM and
 hardware evidence. The CI VM Create/Prove and guest Qt licensing gates remain unchanged.
 
+## PC Alpha installer and System Updates acceptance
+
+**The first milestone is an offline Standard install in a disposable x86-64 UEFI
+VM, followed by a media-free boot into Prism as a local user.** Standard
+must install and boot with no internet or QOR ID. A local OS account is distinct
+from a QOR ID account. Allow local-user creation during setup or on first boot
+before desktop access. Social, Ultimate and the later installer enhancements
+below are independent of this milestone.
+
+### Baseline and shortest path to the desktop
+
+| Evidence | What it establishes |
+| --- | --- |
+| [8 November VM record](#private-disposable-vm-lab), clean `66df3f7` | The actual graphical installer deployed stock bootc to a new 8 GiB virtual disk. Its Reboot button ended the live boot. Two subsequent boots had no ISO. Welcome completed on the first and its record survived the second. All three phases exited 0 with distinct boot IDs. The raw accepted receipt is absent from this intake. |
+| [VM payload](../tools/image/stage_vm_runtime.py), [installed welcome unit](vm/first-run.service) and [lab image](vm/Probe.Containerfile) | The scanner starts at setup QML. The runtime stages `qor-setup` and optionally `qor-install`. The installed unit runs the introduction as the fixed `qortest` user with a non-login shell. A user-created account, authenticated desktop and running Prism remain unproved. |
+| [Prism capabilities](../prism/compositor/commandline.cpp), [device image check](../tools/image/check_image.py) and [device recipe](Containerfile) | `QOR_PRISM_LOCAL_LOGIN=ON` selects a Linux device build linked to PAM. The default and simulator report `authentication:false`. The device validator requires executable capability probes and the packaged greetd, local user setup and Prism session files. No fresh image passed these checks here. |
+
+1. **Qualify the local session.** The opt-in [first-user unit](session/qor-first-user.service)
+   provisions an unused local name and home using the distro's useradd and interactive passwd.
+   Fedora's [greetd package](https://packages.fedoraproject.org/pkgs/greetd/greetd/fedora-44.html)
+   owns the login and seat. It starts [prism-session](session/prism-session) after authenticating
+   the user. The wrapper checks UID, group, home and private runtime directory before starting
+   Prism. The lock screen requires the [PAM verifier](../prism/compositor/pamauth.cpp) to
+   authenticate the actual Unix owner and approve the account. Its asynchronous grant is
+   consumed once. Verify incorrect credentials at both prompts, the real user home, eligible
+   external session services, visible desktop input, relock and reboot persistence offline.
+2. **Assemble one fresh VM candidate.** Use a clean revision, licensed matching
+   Linux Qt runtime, approved digest-pinned x86-64 base and tooling, and the
+   genuine coordinator with sustained 3,072 MiB admission and live guard. Stage
+   that revision's Prism compositor, session unit, required services, graphics
+   and Qt plugin/QML closure alongside setup. Run both executable capability
+   probes in the assembled system. Extend the guarded [VM builder](../tools/image/build_vm_probe.py)
+   installation profile to use that proved payload. Its current setup-only
+   runtime cannot produce this desktop by rerunning the old command.
+3. **Prove the installed system.** Record clean source, runtime, ISO and disk
+   identities. With the VM network disconnected, observe the [QOR OS boot theme](branding/qor-os.plymouth),
+   review the exact disposable target and install from the read-only payload. Use the real
+   Reboot button, detach the ISO, create the local user on the installed console and verify
+   the running root device, boot ID, local session owner and installed Prism
+   executable. Capture the visible desktop and one input action. Reboot again
+   without media and verify account and first-run state persist. Keep separate
+   evidence that Cancel leaves the test disk byte-identical. Redact login
+   input from evidence. Current hardware, update and release gates stay open.
+
+### Later installer milestones
+
+| Milestone | User flow and acceptance |
+| --- | --- |
+| Prism appearance and access | Show the original [QOR mark](../kit/QorMark.qml) at boot and retain readable boot errors. Carry the same mark and Lumen tokens into the installer. Use a subtle [ambient background](../kit/Wallpaper.qml) and bounded pointer-reactive panels, with no motion required for selection. Respect reduced motion from the first frame and offer a static mode. Verify static, high-contrast and animated paths, visible focus and complete keyboard/controller navigation on the same screens. |
+| Try This PC | Before installing, run optional display, audio, network and controller checks. Show observed mode and visible test pattern, user-confirmed test sound, interface/link versus internet reachability, and actual button input. Report passed, failed, skipped or unavailable per check. Never infer audible output or input from enumeration. In the offline VM, a missing device or internet must leave Standard available. Diagnostics do not write to the installation target. |
+| Disk preview | Before the first milestone writes anything, use the existing [review and confirmation](../setup/Installer.qml) and [guarded backend](../tools/image/vm_install_backend.py). For the expanded preview show model, capacity, stable target identity and partitions/filesystems before and after, with each retained, created or erased area and the data loss spelled out. Initially select no destructive action. Require explicit confirmation tied to that plan and recheck identity immediately before writing. Verify Cancel, changed target and mismatched confirmation produce zero writes. Whole-disk ext4 on the assigned VM file is the historical scope. |
+| Optional Ultimate activation | Offer **Activate now** and **Finish later**. Accept a typed code or explicit read-only import of a selected code file from USB. Never execute USB content or log the code. Offline entry stays pending across reboot in protected local storage and leaves a usable Standard system. When online, require QOR ID sign-in. The server verifies the purchase and redeems once, including after retries or an interrupted response. An account that already owns Ultimate can enroll this PC without another code. |
+| Device enrollment | The server issues a signed entitlement for the authorized PC. Enforce the confirmed **five-PC** limit on the server. A recognized reinstall reuses its existing slot. At capacity, show the owner's device list in QOR ID and let the owner choose which PC to remove before enrolling this one. Verify duplicate and simultaneous requests, a recognized reinstall, a sixth distinct PC, cancellation and explicit replacement. The web fixture uses a synthetic device challenge. Actual vault identity, privacy, offline enforcement and delivery require device proof. |
+
+### Ultimate delivery through System Updates
+
+On the installed PC, present **Restore Ultimate**, **Buy Ultimate**, **Continue with Standard** and a private issue-reporting route. During a service outage honor the last valid device entitlement. A connected device checks for revocation and withdraws official Ultimate features after confirmation. Standard, personal files and existing game captures remain usable. An offline removed PC remains pending acknowledgment. Device private keys stay on that PC. The licensing authority and update signer use separate infrastructure. Trials and rewards each need a separate product decision.
+
+After purchase verification and device authorization, System Updates must
+automatically fetch and install the signed Ultimate package compatible with
+that PC's architecture and Standard release. Show authorization, download
+progress, verification, installation and completion separately. A user who
+chooses Finish later returns to Standard and can resume in System Updates.
+Standard updates must remain available without QOR ID or an Ultimate grant.
+
+Keep two independent checks at feature enablement. Verify the package signer,
+digest and compatibility. Separately verify the signed entitlement and its
+binding to this device. Enable official local Ultimate features only after
+both pass and installation commits. Once activated, those features must work
+offline across reboot. Installing package bytes alone or importing a code
+offline grants no features.
+
+System Updates must show verified bytes or actual transaction phases, resume an interrupted fetch, and request a restart only when the verified package requires it. Test that Standard still boots after a refused entitlement, broken download or interrupted installation. The current [package verifier](../store/src/package.cpp) verifies signed manifests and payloads within its application package format.
+
+The existing [Store engine](../store/src/storeengine.cpp) fetches local and
+network content, reports download progress, verifies packages and recovers
+journaled installs in a per-user data directory. Its [catalogue](../store/src/catalog.cpp)
+accepts free entitlements. The [device recipe](Containerfile) expects a bootc base and the
+[roadmap](../docs/ROADMAP.md#phase-3--boots-and-plays-pc-games) still lists
+system upgrade and forced rollback as open. These are different update paths.
+No system-level Ultimate delivery, device entitlement verifier, resumable
+system download or proved OS rollback was found.
+
+**Delivery acceptance.** Use synthetic purchase and enrollment responses
+first. Interrupt and resume a download, repeat a successful activation and
+interrupt installation before and after commit. Retry must neither redeem
+twice nor consume a second slot. Reject corrupt, wrongly signed, incompatible
+or wrong-device inputs. After each failure or interrupted boot, demonstrate
+a usable Standard login and an actionable retry. Finally disconnect the
+network, reboot into activated Ultimate and exercise one installed local
+feature. Verify account-free Standard updating independently. Purchase,
+redemption, signed grants and automatic delivery remain proposed work outside
+the free-only release boundary.
+
+The installer’s [Try This PC](../setup/Installer.qml) shows a visual display pattern and runs individual [device checks](../tools/image/pc_trial.py) on demand. Audio acceptance still needs a listener, network carrier establishes link only, and the first joystick requires a fresh press. The before/after disk view includes kernel-visible partition extents. The VM backend checks their digest immediately before the transaction. Windows executed 13 Qt installer cases and 4 Qt unlock cases including suite setup and cleanup. The Hello Lumen first-frame smoke exited 0 on the software offscreen backend. Synthetic checks exercised the Linux provisioning and hardware result handling. Device PAM, physical hardware and an installed session remain unverified.
+
+The [private web licensing fixture](../site/os/README.md) exercises purchase recovery, one-use codes, device limits and revocation using synthetic service data. No device code importer, system delivery, rollback or offline installed Ultimate result follows from that fixture.
+
 ## Installation capability map
 
 Refreshed on 7 November 2026 using the `f132dc1` installer ISO and subsequent source fixes,
