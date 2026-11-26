@@ -9,6 +9,9 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- Added a read-only QOR.Services view of QOR ID and Social. Social waits for a
+  current server welcome. The live Launcher publisher is still pending.
+
 - **Stage a clean-room server identity projection fixture.** No application-server
   seam is present here, so production wiring remains absent. The fixture maps
   trusted `/oauth/userinfo` UUID subjects, with verified server-context issuer,

@@ -9,6 +9,7 @@
 #include "rep_notifications_replica.h"
 #include "rep_power_replica.h"
 #include "rep_settings_replica.h"
+#include "socialsession.h"
 
 #include <QtCore/QObject>
 #include <QtCore/QUrl>
@@ -25,10 +26,10 @@ namespace qor {
 // The shell's view of the QOR OS system services, exposed to QML as the
 // `Services` singleton.
 //
-// Every property is a Qt Remote Objects *replica*: the shell never talks to a
+// System service properties are Qt Remote Objects replicas. The shell never talks to a
 // service implementation directly. In simulation the sources live in qor-sim
 // (in-process or in qor-simd); on device they are the qor-*d daemons. The
-// QML code is identical in both cases.
+// QML code is identical in both cases. The optional Social view is local and read-only.
 class Services : public QObject
 {
     Q_OBJECT
@@ -43,6 +44,7 @@ class Services : public QObject
     Q_PROPERTY(MediaReplica *media READ media NOTIFY connectedChanged FINAL)
     Q_PROPERTY(NotificationsReplica *notifications READ notifications NOTIFY connectedChanged FINAL)
     Q_PROPERTY(SettingsReplica *settings READ settings NOTIFY connectedChanged FINAL)
+    Q_PROPERTY(qor::SocialSession *social READ social CONSTANT FINAL)
     Q_PROPERTY(bool connected READ isConnected NOTIFY connectedChanged FINAL)
     Q_PROPERTY(QUrl url READ url NOTIFY connectedChanged FINAL)
 
@@ -66,6 +68,7 @@ public:
     NotificationsReplica *notifications() const { return m_notifications.get(); }
     SettingsReplica *settings() const { return m_settings.get(); }
 
+    SocialSession *social() { return &m_social; }
     bool isConnected() const { return m_connected; }
     QUrl url() const { return m_url; }
 
@@ -75,6 +78,7 @@ Q_SIGNALS:
 private:
     explicit Services(QObject *parent = nullptr);
 
+    SocialSession m_social { this };
     QRemoteObjectNode m_node;
     QUrl m_url;
     bool m_connected = false;

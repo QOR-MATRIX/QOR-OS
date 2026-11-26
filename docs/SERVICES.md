@@ -136,6 +136,36 @@ outputs; see [AUDIO.md](AUDIO.md).
 | `postNotification(appId, title, body)` | slot | |
 | `replayScenario()` | slot | Re-schedule the scenario's notifications |
 
+## Optional QOR ID and Social state in Prism
+
+`Services.social` is a read-only version 1 view in `QOR.Services`. It starts
+with `sessionState == "unavailable"`, `ready == false` and `messageRevision == 0`.
+It is independent of the system services startup check. Prism has no live
+publisher or Social app entry.
+
+The intended publisher is the trusted Launcher host. Its lifecycle owner must
+supply a current validation observation, withdraw it on expiry and retire the
+old binding on a profile switch. Only completed local sign-out supplies
+`signed_out`. The host keeps credentials and the Social socket. It must deliver
+ordered callbacks on the receiver's thread, with the original owner and
+connection tickets captured before asynchronous work begins.
+
+| Host observation | Prism view |
+| --- | --- |
+| Current owner reports `active` | Session active. A new socket attempt starts with Social unavailable. |
+| Core `Events::welcome` for that attempt | Social ready. `Events::status(Connected)` alone cannot enable it. |
+| Core `Events::event` reports `message.created` after welcome | Increment the current connection's message revision. The host discards the event payload. |
+| Socket disconnects or a new attempt begins | Clear ready and message revision. The independent QOR ID observation survives. |
+| Owner switches, signs out, loses validation or disconnects | Clear Social state and retire the old callbacks. Unknown status and unsupported versions report `unavailable`. |
+
+The native receiver accepts no identifiers, bodies or credentials. Outgoing
+requests and chat rendering remain pending. The pinned Core's synchronous C
+bridge has no subscription to the running Launcher's lifecycle or its Rust
+`Events` callbacks. Connecting them requires an approved owner-bound host
+interface. The general services bus does not authenticate that owner.
+See the [receiver](../services/qml/socialsession.h), [Core pin](../core/CMakeLists.txt)
+and [Launcher validation note](QOR-ID-LAUNCHER-VALIDATION-2026-11-26.md).
+
 ## Using services from QML
 
 ```qml

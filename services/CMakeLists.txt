@@ -47,6 +47,7 @@ qt_add_qml_module(qor_services
         qml/Reactive.qml
     SOURCES
         qml/services.h qml/services.cpp
+        qml/socialsession.h qml/socialsession.cpp
     DEPENDENCIES
         QtQuick
 )
