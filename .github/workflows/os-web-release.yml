@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+name: QOROS.info private web candidate
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      RAYON_NUM_THREADS: "1"
+    defaults:
+      run:
+        working-directory: site/os
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - run: bash scripts/verify.sh
+      - name: Archive the checked web runtime and its install lock
+        run: |
+          tar --exclude='.next/cache' --exclude='.next/diagnostics' --exclude='.next/dev' -czf "$RUNNER_TEMP/qoros-web.tar.gz" .next public/media content package.json package-lock.json next.config.mjs
+          cd "$RUNNER_TEMP"
+          sha256sum qoros-web.tar.gz > qoros-web.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: qoros-info-private-web-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/qoros-web.tar.gz
+            ${{ runner.temp }}/qoros-web.sha256
+          retention-days: 3
+          if-no-files-found: error

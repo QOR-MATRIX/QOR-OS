@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+name: QOROS.info checks
+on:
+  pull_request:
+    paths: ['site/os/**', 'site/fonts/**', 'site/licenses/**', 'docs/images/**', 'kit/branding/**', '.github/workflows/os-web*.yml']
+  push:
+    branches: [main]
+    paths: ['site/os/**', 'site/fonts/**', 'site/licenses/**', 'docs/images/**', 'kit/branding/**', '.github/workflows/os-web*.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      RAYON_NUM_THREADS: "1"
+    defaults:
+      run:
+        working-directory: site/os
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - run: bash scripts/verify.sh
