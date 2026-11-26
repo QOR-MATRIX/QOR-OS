@@ -14,41 +14,20 @@ Item {
 
     property Backdrop backdrop
     property bool suppressed: false
-    readonly property alias history: historyModel
+    readonly property alias history: feed.history
 
     signal activated(string appId)
 
-    ListModel { id: banners }
-    ListModel { id: historyModel }
-
-    Connections {
+    NotificationFeed {
+        id: feed
         target: Services.notifications
-        function onPosted(id: int, appId: string, title: string, body: string, icon: string) {
-            const entry = { nid: id, appId: appId, title: title, body: body, icon: icon, time: new Date().getTime() };
-            historyModel.insert(0, entry);
-            if (historyModel.count > 30)
-                historyModel.remove(historyModel.count - 1);
-            if (stack.suppressed || Services.notifications.doNotDisturb)
-                return;
-            banners.insert(0, entry);
-            if (banners.count > 4)
-                banners.remove(banners.count - 1);
-        }
-    }
-
-    function removeBanner(nid: int) {
-        for (let i = 0; i < banners.count; ++i) {
-            if (banners.get(i).nid === nid) {
-                banners.remove(i);
-                return;
-            }
-        }
+        suppressBanners: stack.suppressed || Services.notifications?.doNotDisturb === true
     }
 
     ListView {
         id: list
         anchors.fill: parent
-        model: banners
+        model: feed.banners
         spacing: 10
         interactive: false
         opacity: stack.suppressed ? 0 : 1
@@ -75,9 +54,9 @@ Item {
             postedAt: time
             onActivated: {
                 stack.activated(appId);
-                stack.removeBanner(nid);
+                feed.removeBanner(nid);
             }
-            onExpired: stack.removeBanner(nid)
+            onExpired: feed.removeBanner(nid)
         }
     }
 }

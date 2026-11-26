@@ -23,6 +23,7 @@ qt_add_qml_module(qor_shell
         ShelfButton.qml
         Beam.qml
         ControlCenter.qml
+        NotificationFeed.qml
         NotificationStack.qml
         NotificationCard.qml
         LockScreen.qml
