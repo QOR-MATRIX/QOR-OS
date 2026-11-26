@@ -21,7 +21,7 @@ QtObject {
     }
 
     function openApp(id: string, args: var) {
-        const payload = Object.assign({ "id": id }, args === undefined ? {} : args);
+        const payload = Object.assign({}, args, { id: id });
         request("app.open", payload);
     }
 }

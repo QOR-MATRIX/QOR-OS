@@ -146,7 +146,7 @@ add_test(NAME store_widgets_qmllint
 
 # ── QML tests (Qt Quick Test) ───────────────────────────────────────────────
 qt_add_executable(tst_shell shell/tst_shell.cpp)
-target_link_libraries(tst_shell PRIVATE Qt6::QuickTest)
+target_link_libraries(tst_shell PRIVATE Qt6::QuickTest qor_services qor_servicesplugin)
 target_compile_definitions(tst_shell PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shell")
 set_target_properties(tst_shell PROPERTIES WIN32_EXECUTABLE OFF)
 add_test(NAME tst_shell COMMAND tst_shell)
