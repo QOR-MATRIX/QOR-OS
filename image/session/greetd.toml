@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+[terminal]
+vt = 1
+
+[general]
+source_profile = false
+
+[default_session]
+user = "greetd"
+command = "/usr/bin/agreety --cmd /usr/libexec/qor-os/prism-session"

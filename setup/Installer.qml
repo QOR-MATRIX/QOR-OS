@@ -20,6 +20,14 @@ ApplicationWindow {
     onClosing: close => { if (installer.writing) close.accepted = false; }
     Component.onCompleted: installer.inspect()
 
+    property bool staticView: Theme.reduceMotion
+    background: Rectangle {
+        gradient: Gradient {
+            GradientStop { position: 0; color: bannerHover.hovered && !window.staticView ? Theme.surface : Theme.surfaceSunken }
+            GradientStop { position: 0.7; color: Theme.background }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: window.width >= 900 ? Tokens.spacing.xxxl : Tokens.spacing.xl
@@ -27,6 +35,7 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.xl
+            HoverHandler { id: bannerHover }
             StartupIdentity { size: 80 }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -65,6 +74,27 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     text: window.installer.provenance
                     textFormat: Text.PlainText; color: Theme.textSecondary; font: Theme.caption; wrapMode: Text.WrapAnywhere
+                }
+                CheckBox { text: qsTr("Static appearance"); checked: window.staticView; enabled: !Theme.reduceMotion; onToggled: window.staticView = checked || Theme.reduceMotion }
+                Button { id: trial; text: qsTr("Try This PC"); checkable: true; enabled: !window.installer.writing }
+                ColumnLayout {
+                    visible: trial.checked && !window.installer.writing
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Display: %1 × %2 logical pixels. Check that all three bars are visible.").arg(window.screen.width).arg(window.screen.height); textFormat: Text.PlainText; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: ["#e85b65", "#80cea5", "#86aafa"]
+                            Rectangle { required property string modelData; color: modelData; Layout.fillWidth: true; implicitHeight: 18 }
+                        }
+                    }
+                    Flow {
+                        Layout.fillWidth: true; spacing: Tokens.spacing.s
+                        Button { text: qsTr("Play quiet tone"); enabled: !window.installer.trialActive; onClicked: window.installer.tryPc("audio") }
+                        Button { text: qsTr("Check network link"); enabled: !window.installer.trialActive; onClicked: window.installer.tryPc("network") }
+                        Button { text: qsTr("Check controller"); enabled: !window.installer.trialActive; onClicked: window.installer.tryPc("controller") }
+                    }
+                    Label { Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: window.installer.trial }
                 }
                 CheckBox {
                     text: qsTr("Encrypt this disk — unavailable")
@@ -113,7 +143,7 @@ ApplicationWindow {
                         Keys.onEnterPressed: begin.clicked()
                     }
                 }
-                BusyIndicator { running: window.installer.writing && !Theme.reduceMotion; visible: window.installer.writing }
+                BusyIndicator { running: window.installer.writing && !window.staticView; visible: window.installer.writing }
                 Text {
                     Layout.fillWidth: true
                     visible: window.installer.writing

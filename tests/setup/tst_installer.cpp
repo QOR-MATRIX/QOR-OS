@@ -31,6 +31,8 @@ private Q_SLOTS:
         state.inspect();
         QTRY_COMPARE(state.phase(), u"choose");
         QVERIFY(state.target().contains(u"17179869184"));
+        QVERIFY(state.target().contains(u"No kernel-visible partitions"));
+        QVERIFY(state.target().contains(u"ext4 system"));
         QVERIFY(!state.writing());
         state.review();
         QCOMPARE(state.phase(), u"review");

@@ -133,6 +133,9 @@ foreach(build IN ITEMS tst_prismoptions tst_prismoptions_device)
     target_include_directories(${build} PRIVATE "${CMAKE_SOURCE_DIR}/prism/compositor")
 endforeach()
 target_compile_definitions(tst_prismoptions PRIVATE QOR_HAS_SIMULATOR)
+qor_add_test(tst_localunlock SOURCES prism/tst_localunlock.cpp
+    ../prism/compositor/localunlock.cpp ../prism/compositor/localunlock.h LIBRARIES Qt6::Concurrent)
+target_include_directories(tst_localunlock PRIVATE "${CMAKE_SOURCE_DIR}/prism/compositor")
 # What a Wayland client's app id can make the shell read.
 qor_add_test(tst_desktopentries SOURCES prism/tst_desktopentries.cpp LIBRARIES qor_shell)
 # The QOR core through its C bridge, built from demiurge-chain at the pinned commit (core/, QOR-0003).

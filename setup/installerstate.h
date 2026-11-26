@@ -14,6 +14,8 @@ class InstallerState : public QObject
     Q_PROPERTY(QString target READ target NOTIFY changed FINAL)
     Q_PROPERTY(QString serial READ serial NOTIFY changed FINAL)
     Q_PROPERTY(QString provenance READ provenance NOTIFY changed FINAL)
+    Q_PROPERTY(QString trial READ trial NOTIFY changed FINAL)
+    Q_PROPERTY(bool trialActive READ trialActive NOTIFY changed FINAL)
     Q_PROPERTY(bool writing READ writing NOTIFY changed FINAL)
     Q_PROPERTY(bool retryAllowed READ retryAllowed NOTIFY changed FINAL)
 public:
@@ -26,6 +28,9 @@ public:
     QString provenance() const { return m_provenance; }
     bool writing() const { return m_transactionActive || m_phase == u"rebooting"; }
     bool retryAllowed() const { return !m_failedTransaction && !writing(); }
+    QString trial() const { return m_trial; }
+    bool trialActive() const { return m_trialProcess.state() != QProcess::NotRunning; }
+    Q_INVOKABLE void tryPc(const QString &check);
     Q_INVOKABLE void inspect();
     Q_INVOKABLE void review();
     Q_INVOKABLE void install(const QString &confirmation, bool eraseAcknowledged);
@@ -38,6 +43,9 @@ private:
     void receive();
     void fail(const QString &message);
     QProcess m_process;
+    QProcess m_trialProcess;
+    QString m_trial;
+    QString m_layout;
     QString m_program;
     QStringList m_prefix;
     QString m_phase = QStringLiteral("idle");

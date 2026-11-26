@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
 #include "installerstate.h"
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcessEnvironment>
@@ -13,6 +14,22 @@ InstallerState::InstallerState(QObject *parent)
 InstallerState::InstallerState(const QString &program, const QStringList &prefix, QObject *parent)
     : QObject(parent), m_program(program), m_prefix(prefix)
 {
+    connect(&m_trialProcess, &QProcess::errorOccurred, this, [this] {
+        m_trial = tr("Check unavailable on this system.");
+        Q_EMIT changed();
+    });
+    connect(&m_trialProcess, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+        const auto check = m_trialProcess.arguments().constLast();
+        if (code != 0 || status != QProcess::NormalExit)
+            m_trial = tr("No observation. The device, permission or required tool may be unavailable.");
+        else if (check == u"audio")
+            m_trial = tr("The audio device accepted a quiet tone. Confirm that you heard it.");
+        else if (check == u"network")
+            m_trial = tr("A network adapter reports an active link. Internet access was not tested.");
+        else
+            m_trial = tr("A fresh joystick button press was observed.");
+        Q_EMIT changed();
+    });
     connect(&m_process, &QProcess::readyReadStandardOutput, this, &InstallerState::receive);
     connect(&m_process, &QProcess::readyReadStandardError, this, [this] {
         // Raw backend errors can contain input. They belong to the guest's
@@ -90,6 +107,20 @@ void InstallerState::start(const QStringList &arguments)
     m_process.setArguments(m_prefix + arguments);
     m_process.start();
 }
+void InstallerState::tryPc(const QString &check)
+{
+    if (writing() || trialActive() || (check != u"audio" && check != u"network" && check != u"controller"))
+        return;
+    m_trial = check == u"controller" ? tr("Press a button on the first joystick within six seconds.") : tr("Checking…");
+    QProcessEnvironment env;
+    env.insert(u"PATH"_s, u"/usr/bin"_s);
+    env.insert(u"LANG"_s, u"C"_s);
+    m_trialProcess.setProcessEnvironment(env);
+    m_trialProcess.setStandardOutputFile(QProcess::nullDevice());
+    m_trialProcess.setStandardErrorFile(QProcess::nullDevice());
+    m_trialProcess.start(u"/usr/bin/python3"_s, { u"-I"_s, u"/usr/libexec/qor-os/pc_trial.py"_s, check });
+    Q_EMIT changed();
+}
 void InstallerState::inspect()
 {
     if (m_process.state() != QProcess::NotRunning || writing() || m_failedTransaction)
@@ -118,7 +149,7 @@ void InstallerState::install(const QString &confirmation, bool eraseAcknowledged
     m_transactionActive = true;
     m_message = tr("Rechecking the exact target and offline payload before writing…");
     Q_EMIT changed();
-    start({ u"install"_s, u"--confirm-serial"_s, m_serial });
+    start({ u"install"_s, u"--confirm-serial"_s, m_serial, u"--confirm-layout"_s, m_layout });
 }
 void InstallerState::reboot()
 {
@@ -165,9 +196,36 @@ void InstallerState::receive()
                 fail(tr("The assigned disk or source identity is incomplete. Installation is disabled."));
                 return;
             }
+            const auto layout = object.value(u"layout_id"_s).toString();
+            const auto extents = object.value(u"partitions"_s);
+            if (!QRegularExpression(u"^[0-9a-f]{64}$"_s).match(layout).hasMatch() || !extents.isArray()
+                || extents.toArray().size() > 128) {
+                fail(tr("The partition preview is incomplete."));
+                return;
+            }
+            QStringList before;
+            for (const auto extent : extents.toArray()) {
+                const auto parts = extent.toArray();
+                if (parts.size() != 3 || parts[0].toInteger(-1) < 1 || parts[1].toInteger(-1) < 0
+                    || parts[2].toInteger(-1) < 1 || parts[1].toInteger() > bytes / 512 - parts[2].toInteger()) {
+                    fail(tr("The partition preview is invalid."));
+                    return;
+                }
+                before << tr("Partition %1, starting sector %2, %3 bytes")
+                              .arg(parts[0].toInteger())
+                              .arg(parts[1].toInteger())
+                              .arg(parts[2].toInteger() * 512);
+            }
+            m_layout = layout;
             m_serial = serial;
             m_target = tr("%1\nSerial: %2\nCapacity: %3 bytes\nVirtIO PCI slot: 00:04.0")
                            .arg(path, serial, QString::number(bytes));
+            m_target += u"\n"_s + tr("Before") + u"\n"_s
+                        + (before.isEmpty() ? tr("No kernel-visible partitions. Other disk contents may exist.")
+                                            : before.join(u'\n'));
+            m_target += u"\n"_s
+                        + tr("After confirmation, bootc replaces the whole disk with a bootable GRUB installation and "
+                             "an unencrypted ext4 system.");
             m_provenance = tr("Source: %1\nImage SHA-256: %2").arg(source, image);
             m_inventorySeen = true;
             m_message = tr("Waiting for the disk check's final result…");

@@ -25,6 +25,7 @@ FocusScope {
     visible: width > 0 && height > 0
 
     property var options: ({})
+    readonly property var localAuth: options.localAuth ?? null
 
     // ── Session state ───────────────────────────────────────────────────────
     property bool locked: true
@@ -261,24 +262,24 @@ FocusScope {
     }
 
     function lock() {
+        if (localAuth) localAuth.invalidate();
         surface = "";
         if (!locked)
             Sounds.play("lock");
         locked = true;
     }
 
-    // Every way off the lock screen comes through here. A simulated session has
-    // nothing to check a password against, so any unlocks it, and the screen says
-    // so. Any other stays locked until there is something to check it with
-    // (QOR ID's sign-in, Phase 2).
+    // The device verifier reauthenticates the Unix session owner asynchronously.
     function tryUnlock(secret: string): bool {
         if (options.simulated !== true)
-            return false;
+            return locked && localAuth !== null && localAuth.request(secret);
         unlock();
         return true;
     }
 
     function unlock() {
+        if (options.simulated !== true && !(localAuth && localAuth.consumeGrant()))
+            return;
         if (locked)
             Sounds.play("unlock");
         locked = false;
@@ -981,7 +982,20 @@ FocusScope {
         }
     }
 
+    Connections {
+        target: desktop.localAuth
+        function onCompleted() {
+            if (desktop.locked) {
+                desktop.unlock();
+                lockView.refused = desktop.locked;
+            }
+        }
+    }
+
     LockScreen {
+        id: lockView
+        verifying: desktop.localAuth?.busy ?? false
+        localAccount: desktop.options.localUser ?? ""
         anchors.fill: parent
         progress: lockDepth.value
         locked: desktop.locked

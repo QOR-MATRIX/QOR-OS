@@ -7,7 +7,11 @@ import sys
 
 REQUIRED = (
     "usr/bin/prism", "usr/bin/qor-setup", "usr/bin/bootc",
-    "usr/lib/systemd/system/qor-session.service",
+    "usr/lib/systemd/system/qor-session.service", "usr/lib/systemd/system/greetd.service",
+    "usr/lib/systemd/system/greetd.service.d/50-qor-session.conf", "usr/lib/systemd/system/qor-first-user.service",
+    "usr/lib/systemd/system/graphical.target.wants/greetd.service", "usr/lib/qor-os/greetd.toml",
+    "usr/bin/greetd", "usr/bin/agreety", "usr/bin/passwd", "usr/sbin/useradd",
+    "usr/libexec/qor-os/first-user", "usr/libexec/qor-os/prism-session", "usr/lib/pam.d/qor-prism-lock",
     "usr/lib/os-release",
 )
 

@@ -114,7 +114,8 @@ class InstallImage(unittest.TestCase):
 
     def test_missing_device_components_block_before_probe(self):
         with patch.object(check_image.subprocess, "run") as run:
-            self.assertEqual(len(check_image.check(self.repo, lambda _: self.fail("must not probe"))), 5)
+            self.assertCountEqual(check_image.check(self.repo, lambda _: self.fail("must not probe")),
+                                  ["Missing device component: " + name for name in check_image.REQUIRED])
             run.assert_not_called()
 
     def test_development_application_cannot_be_device_payload(self):
@@ -170,7 +171,7 @@ class InstallImage(unittest.TestCase):
     def test_live_or_active_installer_is_blocked(self):
         self.device_fixture()
         marker = self.repo / "usr/lib/qor-os/live-session"
-        marker.parent.mkdir(parents=True)
+        marker.parent.mkdir(parents=True, exist_ok=True)
         marker.touch()
         self.assertIn("Live installation backend", " ".join(check_image.check(self.repo)))
         config = self.repo / "etc/calamares/settings.conf"

@@ -2,6 +2,7 @@
 // Inert protocol fixture: never opens a device or invokes an install command.
 #include <QCoreApplication>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -37,6 +38,8 @@ int main(int argc, char **argv)
                                          { QStringLiteral("bytes"), 16LL * 1024 * 1024 * 1024 } } },
                          { QStringLiteral("source_revision"), QString(40, u'a') },
                          { QStringLiteral("image_sha256"), QString(64, u'b') },
+                         { QStringLiteral("partitions"), QJsonArray() },
+                         { QStringLiteral("layout_id"), QString(64, u'c') },
                          { QStringLiteral("encryption"), false } });
         }
         return mode == u"inventory-fail" ? 1 : 0;

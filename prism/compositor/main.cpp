@@ -17,6 +17,9 @@
 #include "backend.h"
 #include "commandline.h"
 #include "kit.h"
+#ifdef QOR_PRISM_LOCAL_LOGIN
+#include "localunlock.h"
+#endif
 #include "producthost.h"
 #include "refusednetwork.h"
 #include "serviceendpoint.h"
@@ -122,11 +125,20 @@ int main(int argc, char *argv[])
 #endif
     qor::Services::instance()->connectTo(servicesUrl);
 
+#ifdef QOR_PRISM_LOCAL_LOGIN
+    qor::LocalUnlock localAuth;
+#endif
     QQmlApplicationEngine engine;
     // Nothing in the shell is fetched from the network, whatever a window's title or a notification says.
     qor::RefusedNetworkFactory refusedNetwork;
     engine.setNetworkAccessManagerFactory(&refusedNetwork);
     QVariantMap options;
+#ifdef QOR_PRISM_LOCAL_LOGIN
+    QQmlEngine::setObjectOwnership(&localAuth, QQmlEngine::CppOwnership);
+    // greetd and prism-session establish this display label. PAM independently uses the process UID.
+    options.insert(u"localUser"_s, qEnvironmentVariable("USER"));
+    options.insert(u"localAuth"_s, QVariant::fromValue(static_cast<QObject *>(&localAuth)));
+#endif
     // Only a simulated session has an unlock with nothing behind it (Desktop.tryUnlock).
     options.insert(u"simulated"_s, simulated);
     // Only a build with the simulator has a way to start unlocked (commandline.h): Desktop.unlock() asks nothing.

@@ -1,0 +1,63 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+"""One installed console, using Fedora's account and password tools. Never handles a password."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def create_or_resume(state, choose, lookup, home_exists, run):
+    pending = state / "created.json"
+    complete = state / "complete.json"
+    record = complete if complete.exists() else pending
+    if record.exists():
+        saved = json.loads(record.read_text("ascii"))
+        name, uid = saved["name"], saved["uid"]
+        user = lookup(name)
+        if not user or (user.pw_uid, user.pw_dir) != (uid, f"/var/home/{name}") or not 1000 <= uid < 65534:
+            raise ValueError("Local account record differs; operator review required")
+        if record == complete:
+            return
+    else:
+        name = choose().strip()
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", name) or lookup(name) or home_exists(f"/var/home/{name}"):
+            raise ValueError("Choose an unused local user name and home")
+        run(["/usr/sbin/useradd", "--create-home", "--user-group", "--home-dir", f"/var/home/{name}",
+             "--shell", "/bin/bash", name], check=True)
+        user = lookup(name)
+        if not user or not 1000 <= user.pw_uid < 65534 or user.pw_dir != f"/var/home/{name}":
+            raise ValueError("Unexpected account created; operator review required")
+        with pending.open("x", encoding="ascii") as file:
+            json.dump({"name": name, "uid": user.pw_uid}, file)
+            file.flush()
+            os.fsync(file.fileno())
+    # An interruption after passwd succeeded must never reset that user's password.
+    status = run(["/usr/bin/passwd", "-S", name], capture_output=True, text=True, check=True,
+                 env=dict(os.environ, LC_ALL="C")).stdout.split()
+    if len(status) < 2 or status[0] != name:
+        raise ValueError("Could not establish local account state")
+    if status[1] in ("L", "LK"):
+        run(["/usr/bin/passwd", name], check=True)
+    elif status[1] not in ("P", "PS"):
+        raise ValueError("Unexpected account state; refusing to enable login")
+    pending.replace(complete)
+
+
+def main():
+    import pwd
+    if os.geteuid() != 0 or not sys.stdin.isatty():
+        raise SystemExit("Installed root console required")
+    def lookup(name):
+        try:
+            return pwd.getpwnam(name)
+        except KeyError:
+            return None
+    state = Path("/var/lib/qor-first-user")
+    create_or_resume(state, lambda: input("QOR OS — choose your local user name: "), lookup, os.path.lexists, subprocess.run)
+
+
+if __name__ == "__main__":
+    main()

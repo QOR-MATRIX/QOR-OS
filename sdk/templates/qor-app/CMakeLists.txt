@@ -17,3 +17,8 @@ qt_add_qml_module(hello-lumen
 )
 
 target_link_libraries(hello-lumen PRIVATE Qt6::Quick Qt6::QuickControls2)
+if(TARGET qor_kit)
+    target_link_libraries(hello-lumen PRIVATE qor_kit qor_kitplugin qor_lumen_styleplugin
+        qor_services qor_servicesplugin qor::compiler_settings)
+    target_compile_definitions(hello-lumen PRIVATE QOR_IN_TREE_SDK)
+endif()

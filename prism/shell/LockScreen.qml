@@ -19,10 +19,13 @@ Item {
 
     // Whether this session is simulated, so any password unlocks it, and whom to
     // ask: a function of the password, true if it unlocked.
+    property bool verifying: false
+    property string localAccount: ""
     property bool simulated: false
     property var unlockedBy: secret => false
 
     function submit() {
+        if (verifying) return;
         refused = !unlockedBy(password.text);
         password.text = "";
     }
@@ -49,7 +52,7 @@ Item {
     }
     Component.onCompleted: if (locked) password.forceActiveFocus()
 
-    readonly property string userName: Services.settings.userName
+    readonly property string userName: localAccount || Services.settings.userName
     readonly property string initials: userName.split(" ").map(p => p.charAt(0)).join("").slice(0, 2).toUpperCase()
 
     TapHandler { onTapped: password.forceActiveFocus() }
@@ -229,7 +232,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: lock.refused ? qsTr("That did not unlock this session")
+            text: lock.verifying ? qsTr("Checking local account…") : lock.refused ? qsTr("That did not unlock this session")
                                : lock.simulated ? qsTr("Simulation: any password unlocks") : ""
             font: Theme.caption
             color: Theme.textTertiary

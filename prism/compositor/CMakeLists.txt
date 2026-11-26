@@ -8,6 +8,9 @@
 find_package(Qt6 ${QOR_QT_MIN_VERSION} QUIET COMPONENTS
     WaylandCompositor WaylandCompositorPrivate WaylandScannerTools QuickPrivate)
 if(NOT Qt6WaylandCompositor_FOUND OR NOT Qt6WaylandCompositorPrivate_FOUND OR NOT Qt6QuickPrivate_FOUND)
+    if(QOR_PRISM_LOCAL_LOGIN)
+        message(FATAL_ERROR "Local login needs the real Prism compositor and its private Qt dependencies")
+    endif()
     message(WARNING "Qt Wayland Compositor, or Qt Quick's private headers, not found: skipping the prism "
                     "compositor. Install the Qt Wayland Compositor module for your kit to build it.")
     return()
@@ -17,6 +20,29 @@ endif()
 enable_language(C)
 
 qt_add_executable(prism main.cpp commandline.h commandline.cpp)
+
+if(QOR_PRISM_LOCAL_LOGIN)
+    find_package(Qt6 ${QOR_QT_MIN_VERSION} REQUIRED COMPONENTS Concurrent)
+    find_path(PAM_INCLUDE_DIR security/pam_appl.h REQUIRED)
+    find_library(PAM_LIBRARY pam REQUIRED)
+    target_sources(prism PRIVATE localunlock.cpp localunlock.h pamauth.cpp pamauth.h)
+    target_include_directories(prism PRIVATE "${PAM_INCLUDE_DIR}")
+    target_link_libraries(prism PRIVATE Qt6::Concurrent "${PAM_LIBRARY}")
+    target_compile_definitions(prism PRIVATE QOR_PRISM_LOCAL_LOGIN)
+    set(session_dir "${CMAKE_SOURCE_DIR}/image/session")
+    install(PROGRAMS "${session_dir}/first-user" "${session_dir}/prism-session" DESTINATION libexec/qor-os)
+    install(FILES "${session_dir}/qor-prism-lock" DESTINATION lib/pam.d)
+    install(FILES "${session_dir}/greetd.toml" DESTINATION lib/qor-os)
+    install(FILES "${session_dir}/qor-first-user.service" DESTINATION lib/systemd/system)
+    install(FILES "${session_dir}/50-qor-session.conf" DESTINATION lib/systemd/system/greetd.service.d)
+    # Preserve Fedora's greetd unit and its PAM, seat and process-lifetime policies.
+    install(CODE [[
+        set(units "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/system")
+        file(MAKE_DIRECTORY "${units}/graphical.target.wants")
+        file(CREATE_LINK greetd.service "${units}/qor-session.service" SYMBOLIC)
+        file(CREATE_LINK ../greetd.service "${units}/graphical.target.wants/greetd.service" SYMBOLIC)
+    ]])
+endif()
 
 # Protocols Prism implements itself (see extensions.h). The XML is vendored
 # from wayland-protocols 1.47; tablet-v2 only provides an interface that

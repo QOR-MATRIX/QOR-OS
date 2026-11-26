@@ -9,9 +9,10 @@ namespace qor::prism {
 
 const char *buildCapabilities()
 {
-    // Desktop.tryUnlock still refuses every non-simulated session. This must
-    // stay false until an actual authentication backend is implemented and tested.
-#ifdef QOR_HAS_SIMULATOR
+    // This describes compiled support. An installed login still needs device evidence.
+#ifdef QOR_PRISM_LOCAL_LOGIN
+    return "{\"schema\":1,\"development\":false,\"authentication\":true}\n";
+#elif defined(QOR_HAS_SIMULATOR)
     return "{\"schema\":1,\"development\":true,\"authentication\":false}\n";
 #else
     return "{\"schema\":1,\"development\":false,\"authentication\":false}\n";

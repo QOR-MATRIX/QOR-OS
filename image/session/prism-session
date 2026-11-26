@@ -1,0 +1,36 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+"""Entry after greetd's PAM session has set groups, uid, home and runtime directory."""
+import os
+from pathlib import Path
+import stat
+
+
+def session_home(uid, effective_uid, gid, account, env, inspect):
+    if uid < 1000 or uid == 65534 or effective_uid != uid or account.pw_uid != uid or account.pw_gid != gid:
+        raise ValueError("The local session does not belong to the current user")
+    home = account.pw_dir
+    runtime = f"/run/user/{uid}"
+    if (not home.startswith("/") or home == "/" or env.get("HOME") != home
+            or env.get("USER") != account.pw_name or env.get("XDG_RUNTIME_DIR") != runtime):
+        raise ValueError("Unexpected login environment")
+    for path in (home, runtime):
+        entry = inspect(path)
+        if not stat.S_ISDIR(entry.st_mode) or entry.st_uid != uid or entry.st_mode & 0o022:
+            raise ValueError("Unsafe owner or mode for the login directory")
+        if path == runtime and entry.st_mode & 0o077:
+            raise ValueError("The runtime directory must be private")
+    return home
+
+
+def main():
+    import pwd
+    uid = os.getuid()
+    home = session_home(uid, os.geteuid(), os.getegid(), pwd.getpwuid(uid), os.environ, os.lstat)
+    os.chdir(home)
+    os.environ["QT_QPA_PLATFORM"] = "eglfs"
+    os.execv("/usr/bin/prism", ["prism", "--services", "external"])
+
+
+if __name__ == "__main__":
+    main()

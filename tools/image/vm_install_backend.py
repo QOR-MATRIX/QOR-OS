@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import ctypes
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -77,6 +78,21 @@ def offline_source():
 
 def emit(kind, **fields):
     print(json.dumps({"type": kind, **fields}), flush=True)
+
+
+def partition_layout(directory):
+    parts = []
+    for child in directory.iterdir():
+        if (child / "partition").is_file():
+            values = [int((child / field).read_text("ascii")) for field in ("partition", "start", "size")]
+            if len(parts) >= 128 or values[0] <= 0 or values[1] < 0 or values[2] <= 0:
+                raise ValueError("Invalid partition extent")
+            parts.append(values)
+    return sorted(parts)
+
+
+def layout_id(parts):
+    return hashlib.sha256(json.dumps(parts, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
 def command(expected: dict, disk: dict, receipt: dict, confirmation: str) -> list[str]:
@@ -165,12 +181,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("inspect", "install", "reboot"))
     parser.add_argument("--confirm-serial", default="")
+    parser.add_argument("--confirm-layout", default="")
     args = parser.parse_args()
     started = False
     try:
         expected, disk = inspect()
         if args.action == "inspect":
-            emit("inventory", disk=disk, source_revision=expected["source_revision"],
+            parts = partition_layout(Path(disk["sysfs"]))
+            emit("inventory", disk=disk, partitions=parts, layout_id=layout_id(parts), source_revision=expected["source_revision"],
                  image_sha256=expected["image_sha256"], encryption=False)
             return 0
         if args.action == "reboot":
@@ -185,6 +203,8 @@ def main():
             current_expected, current_disk = inspect()
             if current_expected != expected or current_disk != disk:
                 raise ValueError("Target changed after review")
+            if args.confirm_layout != layout_id(partition_layout(Path(current_disk["sysfs"]))):
+                raise ValueError("Partition layout differs from the confirmed preview")
             emit("writing", disk=disk, source_revision=expected["source_revision"],
                  image_sha256=expected["image_sha256"])
             logdir = Path("/run/qor-vm-install")

@@ -30,10 +30,12 @@ class VmInstall(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name).resolve()
+        (self.work / "run").mkdir()  # Existing empty sysfs view for the mocked namespace transaction.
         template = self.work / "vars.fd"
         template.write_bytes(bytes(4096))
         self.record = guard.create(self.work / "vm", template, 1024**2, "a" * 40, "b" * 64, self.work)
-        self.disk = {"path": "/dev/vda", "serial": self.record["disk"]["serial"]}
+        self.disk = {"path": "/dev/vda", "serial": self.record["disk"]["serial"], "sysfs": str(self.work)}
+        self.confirm = ["backend", "install", "--confirm-serial", self.disk["serial"], "--confirm-layout", backend.layout_id([])]
         self.receipt = {"schema": 2, "source_revision": "a" * 40, "manifest_sha256": "c" * 64,
                         "profile": "private-vm-lab", "encryption": False}
 
@@ -190,7 +192,7 @@ class VmInstall(unittest.TestCase):
         for refusal in ("target", "source"):
             output = io.StringIO()
             with self.subTest(refusal=refusal), \
-                    patch.object(backend.sys, "argv", ["backend", "install", "--confirm-serial", self.disk["serial"]]), \
+                    patch.object(backend.sys, "argv", self.confirm), \
                     patch.object(backend, "inspect", side_effect=ValueError if refusal == "target" else None,
                                  return_value=(self.record, self.disk)), \
                     patch.object(backend, "read_only_media", side_effect=ValueError), \
@@ -200,12 +202,22 @@ class VmInstall(unittest.TestCase):
                 self.assertEqual(json.loads(output.getvalue())["type"], "error")
                 transaction.assert_not_called()
 
+    def test_changed_partitions_after_confirmation_refuse_transaction(self):
+        @contextmanager
+        def source():
+            yield self.receipt
+        with patch.object(backend.sys, "argv", self.confirm), patch.object(backend, "inspect", return_value=(self.record, self.disk)), \
+                patch.object(backend, "offline_source", source), patch.object(backend, "transaction") as execute, \
+                patch.object(backend, "partition_layout", return_value=[[1, 2048, 8192]]), patch.object(backend.sys, "stdout", io.StringIO()):
+            self.assertEqual(backend.main(), 1)
+            execute.assert_not_called()
+
     def test_changed_target_after_payload_review_never_starts_transaction(self):
         @contextmanager
         def source():
             yield self.receipt
         changed = {**self.disk, "serial": "qor-" + "0" * 16}
-        with patch.object(backend.sys, "argv", ["backend", "install", "--confirm-serial", self.disk["serial"]]), \
+        with patch.object(backend.sys, "argv", self.confirm), \
                 patch.object(backend, "inspect", side_effect=[(self.record, self.disk), (self.record, changed)]), \
                 patch.object(backend, "offline_source", source), patch.object(backend, "transaction") as transaction, \
                 patch.object(backend.sys, "stdout", io.StringIO()):
@@ -219,7 +231,7 @@ class VmInstall(unittest.TestCase):
         for native_code in (0, 127):
             output = io.StringIO()
             with self.subTest(native_code=native_code), \
-                    patch.object(backend.sys, "argv", ["backend", "install", "--confirm-serial", self.disk["serial"]]), \
+                    patch.object(backend.sys, "argv", self.confirm), \
                     patch.object(backend, "inspect", return_value=(self.record, self.disk)) as inspect, \
                     patch.object(backend, "offline_source", source), \
                     patch.object(backend, "Path", return_value=self.work / "run"), \
@@ -240,7 +252,7 @@ class VmInstall(unittest.TestCase):
         def source():
             yield self.receipt
         output = io.StringIO()
-        with patch.object(backend.sys, "argv", ["backend", "install", "--confirm-serial", self.disk["serial"]]), \
+        with patch.object(backend.sys, "argv", self.confirm), \
                 patch.object(backend, "inspect", side_effect=[(self.record, self.disk), (self.record, self.disk),
                                                             ValueError("Target remained active")]), \
                 patch.object(backend, "offline_source", source), \

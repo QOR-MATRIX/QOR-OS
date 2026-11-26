@@ -1,0 +1,6 @@
+#%PAM-1.0
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+auth     requisite pam_localuser.so
+auth     include   system-auth
+account  requisite pam_localuser.so
+account  include   system-auth

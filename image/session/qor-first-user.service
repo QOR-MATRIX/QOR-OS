@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary
+[Unit]
+Description=Create the first local QOR OS user on the installed console
+After=local-fs.target systemd-sysusers.service
+Before=greetd.service
+Conflicts=getty@tty1.service
+ConditionPathExists=!/usr/lib/qor-os/live-session
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=3s
+TimeoutStartSec=infinity
+StateDirectory=qor-first-user
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/libexec/qor-os/first-user
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
