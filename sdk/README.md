@@ -1,5 +1,7 @@
 # sdk — building apps for QOR OS
 
+The Windows Hello Lumen smoke and future clean-host SDK test have separate entries in the [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md).
+
 > **Status:** template and guidance. An installable SDK (QOR.Kit, Lumen and
 > QOR.Services as an exported CMake package plus a simulator) is a Phase 4
 > deliverable.

@@ -1,5 +1,7 @@
 # System services
 
+The [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) separates the versioned Prism consumer, trusted Launcher publisher, server welcome and observed delivery. An unavailable service leaves the local Standard session usable.
+
 QOR OS system services are defined as **Qt Remote Objects contracts** in
 [`services/interfaces/`](../services/interfaces/). The shell, apps,
 `qorctl` and tests use *replicas* of these contracts. Simulated *sources*

@@ -9,7 +9,7 @@ Compare the full file size and SHA-256 with the release record. For a public bui
 ## The offline VM trial
 The November 8 run used UEFI, an isolated virtual PC, the read-only ISO and one disposable 8 GiB virtual disk. Network and host drives were unavailable. The real install screen identified the target, required a separate erase acknowledgement and its full serial, then deployed the local bootc payload.
 
-Choose Reboot, remove the ISO and check the installed root and boot ID. In the recorded run, welcome completion persisted across the next reboot. Device Prism and a user-created local login still need their own run.
+Choose Reboot, remove the ISO and check the installed root and boot ID. In the recorded run, welcome completion persisted across the next reboot. A newer 159-file builder handoff passed readback. The next run must compose its own installer, reject a wrong password, accept the created local user into visible Prism, verify keyboard and pointer input, and retain a home change after a second boot with the installation media removed.
 
 ## Bootable USB and recovery
 Physical installation is unqualified. Keep existing system media intact. A future hardware guide must name the supported firmware, matching image writer, target identification, recovery boot and tested restoration steps. If an install fails, preserve the failed disk and use the independent recovery system.

@@ -4,7 +4,9 @@ This document describes the code as it exists today and how it maps onto the
 device architecture in [`VISION.md`](../VISION.md). Decisions and their
 rationale are recorded in [`decisions/`](decisions/README.md).
 
-**Public homepage.** `site/` is the static QORSYNC.DEV homepage, built separately
+The [OS website](../site/os/README.md) runs in its own project. Prism on a device uses the local Fedora session. The separate browser preview uses sample data. See [platform evidence](../site/os/content/en/alpha/compatibility.md).
+
+**Ecosystem homepage.** `site/` is the static QORSYNC.DEV homepage, built separately
 with Node 24 by the existing Astra Matrix / qor Vercel project from QOR OS `main`
 ([QOR-0027](decisions/QOR-0027-the-homepage-lives-in-qor-os.md)). Only `site/dist/`
 is public output. Device binaries, repository files and dependency directories

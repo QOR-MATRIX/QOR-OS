@@ -19,7 +19,7 @@ software-rendered Windows smoke are recorded separately from native OS/product
 acceptance. Follow its source-payload/run instructions; dependency provenance
 and future staging requirements belong to the [canonical roadmap](ROADMAP.md#alongside-the-phases--qonsole-device-edition).
 No Linux/VM/resource retry, installation or device action follows from this route.
-QPi and Demiurge/QOR ID/Auth integration work remain on hold.
+This Windows route authorizes neither a Pi image test nor a live account connection. The [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) distinguishes local fixtures from the installed Standard login test.
 
 Normal shell builds check the approved startup rendering against its original logo
 sources. The optional `qor_boot_payload` target stages the image's branding files

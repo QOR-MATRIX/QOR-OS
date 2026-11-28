@@ -9,6 +9,8 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- Published a shared PC Alpha evidence guide in the repository and website source. It distinguishes the historical VM welcome, the verified builder-input handoff and the outstanding installed Prism login.
+
 - Added the opt-in Fedora local-account session, Prism password reauthentication, VM partition-plan confirmation and on-demand PC checks. The Hello Lumen starter now builds in-tree. Installed graphical login awaits a qualified Linux VM.
 - Added an independently built QOROS.info public site and private web candidate workflow. Account, purchase, device and Social fixtures run locally. Service activation and image publication remain pending.
 

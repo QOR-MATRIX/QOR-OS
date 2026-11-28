@@ -1,5 +1,7 @@
 # image — the QOR OS image (Phase 3)
 
+For the current private Standard installation, use the [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) and the [offline installer checklist](#pc-alpha-installer-and-system-updates-acceptance). The 159-file handoff is read-only builder input. Device composition, a separately hashed installer and authenticated media-free boots each need their own receipt.
+
 **Execution hold, 19 November 2026:** QPi and physical recovery remain on hold.
 This document preserves historical plans and evidence, not permission to run
 them. Earlier media/erasure permissions were withdrawn; no current target write

@@ -1,6 +1,8 @@
 # Homepage hosting
 
-QOR OS's public homepage is `https://qorsync.dev`. Its source is this repository,
+The OS product site is [QOROS.info](https://www.qoros.info), served by the existing Astra Matrix / qoros-web project from the Next.js app in [site/os](../site/os/README.md). The apex redirects to www. On 27 November the production CLI deployment was `dpl_2J3gm6na162WeCksZBxrebJp4j4r`. Its source inventory matches the private Meet Prism baseline. Vercel supplies no Git revision for that deployment. Retain its immutable deployment as the rollback target. An owner reviews the tested preview before promotion. Verify both aliases, the release archive and the unavailable account API after promotion or rollback.
+
+The separate ecosystem and developer connector is `https://qorsync.dev`. Its source is this repository,
 `QOR-MATRIX/QOR-OS`, under `site/` ([QOR-0027](decisions/QOR-0027-the-homepage-lives-in-qor-os.md)).
 The chain, QOR ID, Social, ARQADE web application and pinned core remain upstream.
 

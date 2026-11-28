@@ -1,5 +1,7 @@
 # Release gates: the owner's pack
 
+The [PC Alpha evidence matrix](../../site/os/content/en/alpha/compatibility.md) tracks current engineering evidence. The dated release conditions below still apply independently.
+
 *Prepared on 27 October 2026 by an assistant, from the research listed in each
 file, for the owner and their advisers. It is research, not legal advice.*
 

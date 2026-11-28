@@ -16,7 +16,9 @@ products ([UPSTREAM.md](UPSTREAM.md)).
 
 ## The order of work
 
-**Current execution scope, 20 November 2026:** the working
+The [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) records feature, stage, tested revision and platform, dependencies and the next acceptance step. Offline Standard login is the first installed-desktop gate. Product plans below retain their own acceptance order.
+
+**Historical Windows scope, 20 November 2026:** the working
 [standalone Windows Qonsole slice](#alongside-the-phases--qonsole-device-edition),
 normal Release executable and read-only runtime dependency preview are recorded
 here. A private two-placement relocation retry passes on this developer host;

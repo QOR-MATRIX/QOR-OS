@@ -6,11 +6,11 @@
 
 Prism compositor · Lumen design · QQ engine · ARQADE · the QOR network · Qt 6.12
 
-![The QOR OS desktop (Prism and Lumen): Files and Music windows, the Rail, a notification and the Shelf over the Aurora wallpaper](docs/images/desktop.webp)
+![Archived Prism simulator desktop (Prism and Lumen): Files and Music windows, the Rail, a notification and the Shelf over the Aurora wallpaper](docs/images/desktop.webp)
 
 </div>
 
-[QORSYNC.DEV](https://qorsync.dev) · [Current progress](OWNER.md) · [Masterplan](docs/ROADMAP.md) ·
+[QOROS.info](https://www.qoros.info) · [Developer connector](https://qorsync.dev) · [Current progress](OWNER.md) · [Masterplan](docs/ROADMAP.md) ·
 [Developer start](sdk/README.md) · [Documentation](docs/README.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -51,7 +51,7 @@ roadmap deliverable; this repository currently provides in-tree templates and to
 
 ## Who it is for
 
-What each kind of person gets in QOR OS 1.0
+Design targets for QOR OS 1.0. The [PC Alpha evidence matrix](site/os/content/en/alpha/compatibility.md) records what has actually run
 ([QOR-0007](docs/decisions/QOR-0007-what-1-0-ships.md)).
 [The roadmap](docs/ROADMAP.md) says which parts are built and which are
 still to come.
@@ -64,7 +64,9 @@ still to come.
 | **App developers** | QOR.Kit, the Lumen controls, typed system services and a simulator that runs the whole shell on Windows. |
 | **Creators** | Themes and widgets in the Store, versioning with Qontrol, and royalties that follow a remix once real value exists. |
 
-## Highlights
+## Archived simulator gallery
+
+These captures use simulated services. Hardware support and installed desktop acceptance have separate gates.
 
 | | |
 |---|---|

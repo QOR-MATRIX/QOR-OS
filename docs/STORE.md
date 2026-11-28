@@ -1,5 +1,7 @@
 # The QOR OS Store
 
+Free discovery, download and use are account-free design requirements. The proposed purchase path depends on QOR ID and a verified entitlement. The current [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) distinguishes signed local fixtures from public delivery.
+
 The Store is where people get themes, widgets and, later, apps, games, tools
 and music for QOR OS. Stage 1, in this repository today, is a complete,
 verifying client with QOR OS's own themes and widgets. There are no payments

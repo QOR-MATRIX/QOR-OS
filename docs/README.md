@@ -7,6 +7,7 @@ apply. A document not indexed here (or a product's own README) is not current.
 
 | Document | Read it to… |
 |----------|-------------|
+| [PC Alpha evidence matrix](../site/os/content/en/alpha/compatibility.md) | compare features, revisions, platforms, evidence, dependencies and next gates; this same guide is served at /compatibility |
 | [../OWNER.md](../OWNER.md) | see where QOR OS stands, on one page |
 | [QOROS.info site guide](../site/os/README.md) | run the OS website locally and review the public artifact, identity, licensing and private storage boundaries |
 | [../README.md](../README.md) | enter the project and distinguish its targets from verified builds |
