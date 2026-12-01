@@ -12,7 +12,7 @@ export default function Account() {
             <p className="eyebrow ink">ACCOUNT SERVICES</p>
             <h1>QOR ID</h1>
             <p className="standfirst">
-                Manage your account and the PCs you use. Standard works offline.
+                Check which services are connected. Standard is designed for offline local use.
             </p>
             <Dashboard />
             <div className="rows">

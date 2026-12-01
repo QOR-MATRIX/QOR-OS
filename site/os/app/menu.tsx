@@ -19,7 +19,7 @@ export default function SiteMenu() {
                 }
             }}
         >
-            <summary>Menu</summary>
+            <summary><span className="shelf-grip" aria-hidden="true" />Menu</summary>
             <nav
                 aria-label="All pages"
                 onClick={(e) => {

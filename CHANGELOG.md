@@ -9,6 +9,8 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- Carried the deployed Meet Prism desktop into source and added a motion-aware Aurora, accessible Shelf navigation and shared evidence styling across the OS website.
+
 - Published a shared PC Alpha evidence guide in the repository and website source. It distinguishes the historical VM welcome, the verified builder-input handoff and the outstanding installed Prism login.
 
 - Added the opt-in Fedora local-account session, Prism password reauthentication, VM partition-plan confirmation and on-demand PC checks. The Hello Lumen starter now builds in-tree. Installed graphical login awaits a qualified Linux VM.

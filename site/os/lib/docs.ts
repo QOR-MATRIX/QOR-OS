@@ -55,5 +55,8 @@ export function source(topic: Topic) {
     );
 }
 export async function article(topic: Topic) {
-    return marked.parse(await source(topic));
+    const html = await marked.parse(await source(topic));
+    // A wide evidence table stays reachable by keyboard on a narrow screen.
+    return html.replaceAll("<table>", '<div class="table-scroll" role="region" aria-label="Evidence table" tabindex="0"><table>')
+        .replaceAll("</table>", "</table></div>");
 }

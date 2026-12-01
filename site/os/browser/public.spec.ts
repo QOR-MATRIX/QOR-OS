@@ -15,10 +15,11 @@ test("desktop keyboard, real product image and release integrity record", async 
     ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
-    await expect(page.locator("figure img")).toBeVisible();
+    await page.getByRole("button", { name: "See the archived desktop capture" }).click();
+    await expect(page.locator(".prism-archive img")).toBeVisible();
     expect(
         await page
-            .locator("figure img")
+            .locator(".prism-archive img")
             .evaluate((el) => (el as HTMLImageElement).naturalWidth),
     ).toBeGreaterThan(600);
     await page.getByRole("link", { name: "Release status" }).click();
@@ -51,6 +52,7 @@ test("mobile menu, reduced motion, responsive layout and cold asset budget", asy
     await page.screenshot({
         path: test.info().outputPath("homepage-mobile.png"),
     });
+    await expect(page.getByRole("tab", {name:"Sample files"})).toBeInViewport();
     const sizes = await page.evaluate(() =>
         performance.getEntriesByType("resource").map((entry) => ({
             url: entry.name,
@@ -116,4 +118,56 @@ test("private pages stay unavailable and uncached, public pages have canonical U
         page.getByRole("status").filter({ hasText: "You’re offline" }),
     ).toBeVisible();
     await page.context().setOffline(false);
+});
+test("Prism Shelf switches apps by keyboard and opens sample content", async ({ page }) => {
+    await page.goto("/");
+    const preview = page.locator("#prism-preview");
+    const tabs = preview.getByRole("tablist");
+    await tabs.getByRole("tab", { name: "Try Prism" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.getByRole("tab", { name: "Sample files" })).toBeFocused();
+    await preview.getByRole("button", { name: "Welcome to Prism.txt" }).click();
+    await expect(preview.getByText("Welcome to Prism.", { exact: true })).toBeVisible();
+    await tabs.getByRole("tab", { name: "Appearance" }).click();
+    await preview.getByRole("button", { name: "Glacier" }).click();
+    await expect(preview).toHaveAttribute("data-theme", "glacier");
+    await preview.getByRole("button", { name: "Pause motion" }).click();
+    await expect(preview.locator(".prism-wall")).toHaveCSS("animation-play-state", "paused");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(preview.locator(".prism-wall")).toHaveCSS("animation-name", "none");
+    await expect(preview.getByRole("link", { name: "Downloads" })).toHaveAttribute("href", "/download");
+});
+
+test("Aurora stops when out of view or paused and keeps its disclosure", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const desk = page.locator("#prism-preview");
+    await expect(desk).toHaveAttribute("data-ambient", "running");
+    await desk.getByRole("button", { name: "Pause motion" }).focus();
+    await expect(desk).toHaveAttribute("data-light-x", "end");
+    await desk.getByRole("tab", { name: "Appearance" }).click();
+    await expect(desk.getByText("Not a VM or installer")).toBeVisible();
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await expect(desk).not.toHaveAttribute("data-ambient", "running");
+    await desk.scrollIntoViewIfNeeded();
+    await expect(desk).toHaveAttribute("data-ambient", "running");
+    await desk.getByRole("button", { name: "Pause motion" }).click();
+    await expect(desk).not.toHaveAttribute("data-ambient", "running");
+    await expect(desk.locator(".prism-wall")).toHaveCSS("animation-play-state", "paused");
+});
+
+test("narrow evidence table and Shelf menu remain keyboard reachable", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/compatibility");
+    const table = page.getByRole("region", { name: "Evidence table" });
+    await table.focus();
+    await expect(table).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const menu = page.locator("summary");
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("navigation", { name: "All pages" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
 });

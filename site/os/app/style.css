@@ -19,13 +19,14 @@
     font-display: swap;
 }
 :root {
-    --ink: #171925;
-    --muted: #535969;
-    --line: #d4d7e0;
-    --paper: #f7f7fa;
-    --night: #10121e;
+    color-scheme: dark;
+    --ink: #f2efe8;
+    --muted: #c3c8d1;
+    --line: #505666;
+    --paper: #14161d;
+    --night: #101219;
     --accent: #a99afa;
-    --link: #473480;
+    --link: #b7e8ee;
     --mono: Plex, monospace;
     color: var(--ink);
     background: var(--paper);
@@ -88,8 +89,8 @@ summary {
     position: fixed;
     top: -100px;
     left: 16px;
-    background: white;
-    color: #111;
+    background: #20232d;
+    color: #f4f2eb;
     padding: 10px;
     z-index: 20;
 }
@@ -97,7 +98,7 @@ summary {
     top: 6px;
 }
 .top {
-    background: #10121e;
+    background: #101219;
     color: white;
     border-bottom: 1px solid #303141;
     position: relative;
@@ -304,7 +305,7 @@ figcaption {
     padding: 24px;
     border: 1px solid var(--line);
     border-radius: 11px;
-    background: white;
+    background: #20232d;
     transition:
         border-color 0.16s,
         transform 0.16s;
@@ -332,7 +333,7 @@ figcaption {
     position: absolute;
     top: 20px;
     right: 24px;
-    color: #716a80;
+    color: #c1c6d0;
 }
 .journal {
     border-top: 1px solid var(--line);
@@ -457,7 +458,7 @@ footer {
     overflow-wrap: anywhere;
 }
 .note {
-    background: #eae6f7;
+    background: #242433;
     border-left: 3px solid #8570bd;
     padding: 16px 20px;
     margin: 20px 0;
@@ -479,7 +480,7 @@ footer {
 .digest {
     display: block;
     padding: 12px;
-    background: #ebeaf1;
+    background: #242733;
 }
 .search {
     max-width: 640px;
@@ -499,7 +500,7 @@ footer {
     padding: 9px;
     border: 1px solid #757382;
     border-radius: 5px;
-    background: white;
+    background: #20232d;
 }
 .rows a {
     display: block;
@@ -614,4 +615,205 @@ footer {
     .card:hover {
         transform: none;
     }
+}
+
+/* Prism web desktop, scoped to the home preview */
+.prism-preview {
+    --desk-light: #9866ff;
+    --desk-deep: #3b2b86;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    padding: 0 clamp(12px, 2.4vw, 32px);
+    border: 1px solid #7c6caf;
+    border-radius: 22px;
+    color: #f6f3ff;
+    background: #17122b;
+    box-shadow: 0 28px 74px #05030c9c, 0 0 46px #8050ef29;
+}
+.prism-preview[data-theme="glacier"] { --desk-light: #4dcdff; --desk-deep: #074f76; }
+.prism-preview[data-theme="ember"] { --desk-light: #f99474; --desk-deep: #7e264d; }
+.prism-wall {
+    position: absolute;
+    z-index: -1;
+    inset: -14%;
+    background: radial-gradient(ellipse at 72% 14%, var(--desk-light), transparent 46%),
+        radial-gradient(ellipse at 25% 73%, var(--desk-deep), transparent 68%),
+        linear-gradient(145deg, #100d22 10%, #241536 58%, #100d22);
+    animation: prism-drift 32s ease-in-out infinite alternate paused;
+}
+@keyframes prism-drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(5%, 3%, 0) scale(1.14); } }
+.prism-preview[data-motion="false"] .prism-wall { animation-play-state: paused; }
+.prism-bar, .prism-title, .prism-preview figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    font: 400 .72rem/1.4 var(--mono);
+}
+.prism-bar { min-height: 54px; }
+.prism-bar button { color: inherit; background: #111022; border: 1px solid #9a89bb; border-radius: 8px; min-height: 40px; padding: 0 8px; }
+.prism-bar button[aria-pressed="true"] { border-color: white; color: #e0d2ff; }
+.prism-window { overflow: hidden; border: 1px solid #a897d1; border-radius: 13px; background: #151223; box-shadow: 0 14px 32px #09061480; }
+.prism-title { min-height: 38px; justify-content: start; padding: 0 14px; border-bottom: 1px solid #504763; }
+.prism-title span { color: #c2a9fa; letter-spacing: .11em; }
+.prism-window img { width: 100%; height: auto; display: block; }
+.prism-panel { min-height: clamp(170px, 24vw, 340px); padding: clamp(16px, 2.6vw, 32px); }
+.prism-kicker { margin: 0 0 10px; color: #cfbdf8; font: .72rem/1.4 var(--mono); }
+.prism-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.prism-option { min-height: 44px; padding: 7px 12px; border: 1px solid #a897d1; background: #25203a; color: #faf7ff; border-radius: 8px; }
+.prism-option[aria-pressed="true"] { border-color: #f5efff; background: #503773; }
+.prism-document { margin-top: 12px; padding: 12px; border: 1px solid #6d5e8b; border-radius: 8px; }
+.prism-document p { margin-bottom: 0; }
+.prism-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 14px auto 0; width: fit-content; background: #151223ef; padding: 5px; border: 1px solid #9c8dbc; border-radius: 13px; }
+.prism-shelf nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; }
+.prism-shelf :is(a, button) {
+    display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 61px; min-height: 49px; padding: 4px 7px; border-radius: 8px; border: 1px solid transparent;
+    color: #f7f3ff; background-color: transparent; font: 600 .72rem/1.2 Barlow, sans-serif; transition: background-color 160ms, box-shadow 160ms;
+}
+.prism-shelf :is(a, button) span { font-size: 1.16rem; line-height: 1; color: #dbc4ff; }
+.prism-shelf [aria-selected="true"] { border-color: #b697f6; background: #473568; }
+@media (hover:hover) {
+    .prism-shelf :is(a, button):hover { background: radial-gradient(ellipse at top, #664c93, #36294f); box-shadow: inset 0 1px 0 #d9c4ff; text-decoration: none; }
+}
+.prism-shelf :is(a, button):focus-visible, .prism-window:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.prism-preview figcaption { padding: 11px 0 13px; color: #fff; }
+.prism-preview figcaption span { color: #f0e6ff; }
+@media (max-width: 460px) {
+    .prism-preview figcaption { flex-wrap: wrap; gap: 4px; }
+    .prism-shelf { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .prism-wall { animation: none; }
+    .prism-shelf :is(a, button) { transition: none; }
+}
+/* The front door is an interactive desktop, not a framed screenshot. */
+.prism-landing {
+    background: radial-gradient(ellipse at 76% 38%, #302062 0%, transparent 53%), #0d0d19;
+    padding-block: clamp(34px, 5.4vw, 82px);
+}
+.prism-landing .hero-grid { align-items: center; grid-template-columns: minmax(220px,.58fr) minmax(0,1.42fr); }
+.prism-landing h1 { font-size: clamp(3.4rem, 7vw, 7rem); line-height: .89; }
+.prism-landing .lead { max-width: 29ch; }
+.prism-landing .prism-preview { padding-top: 3px; padding-bottom: 2px; min-height: 0; }
+.prism-landing .prism-wall {
+    background:
+        repeating-linear-gradient(132deg, transparent 0% 8%, #d8c0ff24 8.2%, transparent 10.5%, transparent 15%),
+        radial-gradient(ellipse at 68% 20%, var(--desk-light), transparent 57%),
+        radial-gradient(ellipse at 20% 90%, var(--desk-deep), transparent 65%),
+        linear-gradient(150deg,#0c0927,#342356 65%,#140c26);
+}
+.prism-landing .prism-window { max-width: 560px; margin: clamp(10px, 3vw, 41px) auto 0; background: #151223ee; }
+.prism-welcome {
+    min-height: 185px;
+    padding: clamp(13px,3vw,31px);
+    display: grid;
+    column-gap: 18px;
+    row-gap: 12px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+}
+.prism-welcome img { width: clamp(36px, 5vw, 56px); height: auto; border-radius: 12px; }
+.prism-welcome-title { font-size: clamp(1.55rem,3vw,2.9rem); letter-spacing: -.04em; font-weight: 600; line-height: 1; margin: 0; }
+.prism-welcome p:last-child { margin: 6px 0 0; color: #f0e7ff; }
+.prism-capture-button { grid-column: 2; justify-self: start; font-size: .82rem; }
+.prism-archive .prism-option { margin: 10px; }
+.prism-landing .prism-shelf { margin-top: clamp(13px, 3vw, 40px); }
+.prism-landing .prism-preview figcaption { margin-top: 3px; }
+@media(max-width: 840px) {
+    .prism-landing .hero-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}
+@media(max-width: 600px) {
+    .prism-landing { padding-block: 18px 28px; }
+    .prism-landing h1 { font-size: clamp(2.65rem, 12vw, 4.2rem); margin: 9px 0; }
+    .prism-landing .lead { font-size: .98rem; margin: 9px 0 12px; max-width: 42ch; }
+    .prism-landing .eyebrow { margin: 0; }
+    .prism-landing .intro .actions { gap: 10px 14px; }
+    .prism-landing .actions .button { min-height: 44px; padding: 9px 11px; }
+    .prism-welcome { min-height: 0; column-gap: 10px; }
+    .prism-welcome .prism-option { grid-column: 1 / -1; }
+    .prism-bar { min-height: 45px; }
+}
+.prism-landing .hero-grid { padding-block: 0; }
+
+/* The Rail and Shelf sit on opaque reading surfaces above the moving field. */
+:root { --panel: #1e222b; --edge: #8994a6; --focus: #a9f2ff; }
+body { color: var(--ink); background: var(--paper); }
+.top { border-bottom-color: #393e4a; }
+.mast { min-height: 68px; }
+.menu summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding-inline: 15px; border: 1px solid var(--edge); border-radius: 16px; background: #20232e; }
+.menu summary::-webkit-details-marker { display: none; }
+.shelf-grip { width: 14px; height: 13px; border-bottom: 2px solid var(--focus); background: repeating-linear-gradient(90deg, var(--focus) 0 2px, transparent 2px 5px) center / 100% 7px no-repeat; }
+.menu nav { width: min(21rem, 83vw); max-height: 68vh; overflow-y: auto; padding: 12px; border-radius: 18px; background: #20232e; box-shadow: 0 15px 42px #0008; }
+.menu nav a { display: block; min-height: 44px; border-radius: 8px; }
+.menu nav a:is(:hover,:focus-visible) { background: #343947; }
+:is(a,button,input,summary,textarea,[tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+button:disabled, input:disabled { color: #d3d6da; background: #353946; border: 1px dashed #a2a9b9; opacity: 1; }
+dialog, [role="dialog"] { color: var(--ink); background: #191c26; border: 1px solid var(--edge); }
+dialog::backdrop { background: #070910bd; }
+.prism-landing { background: radial-gradient(ellipse at 79% 48%, #232739, transparent 63%), #101219; }
+.intro h1 em { color: #c6c4ff; }
+.prism-landing .lead { color: #d7dae2; }
+.prism-preview { background: #161b2b; border-color: #79849a; }
+.prism-wall, .aurora-field, .archive-band { pointer-events: none; }
+.prism-landing .prism-wall { overflow: hidden; background: #182034; }
+.aurora-field { position: absolute; inset: -8%; background:
+    radial-gradient(ellipse at 72% 22%, var(--desk-light), transparent 52%),
+    radial-gradient(ellipse at 23% 73%, var(--desk-deep), transparent 55%),
+    linear-gradient(142deg, #092230, #252040 65%, #13232e);
+    transform: translate(var(--light-x, 0%), var(--light-y, 0%)); }
+[data-ambient="running"] .aurora-field { transition: transform 1.7s ease-out; }
+[data-light-x="start"] { --light-x: -4%; }
+[data-light-x="end"] { --light-x: 4%; }
+[data-light-y="start"] { --light-y: -3%; }
+[data-light-y="end"] { --light-y: 3%; }
+.prism-preview[data-motion="true"][data-ambient="running"] .prism-wall { animation-play-state: running; }
+.prism-bar strong, .prism-preview figcaption { background: #171c27; border-radius: 7px; padding: 6px 10px; }
+.prism-preview figcaption { margin-block: 10px; flex-wrap: wrap; }
+.prism-landing .prism-window { background: #171a24; }
+.archive-band { grid-column: 1 / -1; min-height: clamp(55px, 6vw, 95px); margin: -8px -8px 0;
+    border-radius: 6px; background: #26283b url("/media/desktop.webp") center 37% / cover; }
+.prism-welcome { padding: clamp(15px,2vw,25px); }
+.prism-landing .prism-shelf { margin-top: clamp(9px,2vw,24px); }
+.card { background: var(--panel); border-color: #5d6677; }
+.card .symbol { color: #b4e9ed; }
+.card .go { color: #c7c6ee; }
+.card:hover { border-color: #b9c3db; }
+.button { background: #caedf1; color: #13222a; }
+.paper .button, .paper p a.button { color: #13222a; text-decoration: none; }
+.prism-option:focus-visible, .prism-bar button:focus-visible { outline-color: var(--focus); outline-offset: 2px; }
+.paper, .explore, .journal { overflow-wrap: anywhere; }
+.paper > h1 { max-width: 18ch; }
+.paper .rows a, .record { border-color: #525969; }
+.note { background: #272b38; border-left-color: #aabdf4; }
+.search input { color: var(--ink); border-color: var(--edge); background: #20242f; }
+.digest { background: #242834; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; border: 1px solid #636b7a; border-radius: 8px; }
+.table-scroll table { border-collapse: collapse; min-width: 48rem; width: 100%; font-size: .92rem; }
+.table-scroll :is(th,td) { text-align: left; vertical-align: top; border-bottom: 1px solid #535b6b; padding: .75rem; }
+.table-scroll th { background: #262c38; }
+.table-scroll tr:last-child td { border-bottom: 0; }
+.start-here { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; border-top: 1px solid var(--line); padding-block: 36px 50px; }
+.start-here div { flex: 1 1 23rem; }
+.start-here h2 { margin: 0; }
+.start-here p { color: var(--muted); margin-bottom: 0; }
+@supports (backdrop-filter: blur(8px)) {
+    .menu nav { background: #20232ef5; backdrop-filter: blur(8px); }
+    .prism-shelf { background: #171b25f5; backdrop-filter: blur(8px); }
+}
+@media (max-width: 680px) {
+    .mast { min-height: 56px; }
+    .sectionhead { flex-wrap: wrap; }
+    .article-layout > * { min-width: 0; }
+    .prism-landing .prism-preview { padding-inline: 8px; }
+    .archive-band { min-height: 40px; }
+    .prism-preview figcaption { font-size: .68rem; }
+}
+@media (forced-colors: active) {
+    .aurora-field, .prism-wall, .archive-band { display: none; }
+    :is(a,button,input,summary,textarea,[tabindex]):focus-visible { outline: 3px solid Highlight; }
+    .prism-shelf [aria-selected="true"], .prism-option[aria-pressed="true"] { border: 2px solid Highlight; }
+    .menu nav, .prism-shelf { backdrop-filter: none; }
 }

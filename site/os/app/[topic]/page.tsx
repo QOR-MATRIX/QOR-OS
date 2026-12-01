@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { topics, isTopic, article } from "@/lib/docs";
 import { metadata as pageMeta } from "@/lib/public";
+export const dynamicParams = false;
+export function generateStaticParams() {
+    return Object.keys(topics).map((topic) => ({ topic }));
+}
 type Props = { params: Promise<{ topic: string }> };
 export async function generateMetadata({ params }: Props) {
     const { topic } = await params;
