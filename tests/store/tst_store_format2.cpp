@@ -5543,7 +5543,7 @@ private Q_SLOTS:
     {
         const QByteArray key = publicKey(kDemo + u"/store.pub"_s);
         const QString id = u"org.example.demo.pack.ember-climb-art"_s;
-        const QString assets = kSource + u"/products/qq/samples/ember-climb/assets/"_s;
+        const QString assets = kSource + u"/tests/store/fixtures-demo/source/ember-climb/assets/"_s;
         QTemporaryDir base;
         CreatorStore store(base.path(), key);
 
@@ -5621,7 +5621,7 @@ private Q_SLOTS:
         QVERIFY2(outcome.ok, qPrintable(outcome.error));
         QVERIFY(store.isIntact(id));
         const QString folder = store.installDirectory(id);
-        const QString sample = kSource + u"/products/qq/samples/ember-climb/"_s;
+        const QString sample = kSource + u"/tests/store/fixtures-demo/source/ember-climb/"_s;
         for (const QString &path : { u"scenes/ember-climb.qml"_s, u"logic/rules.qml"_s, u"assets/level.tmj"_s,
                                      u"assets/tiles.tsj"_s, u"assets/hero.png"_s })
             QCOMPARE(readFile(folder + u'/' + path), readFile(sample + path));

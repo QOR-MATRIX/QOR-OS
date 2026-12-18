@@ -20,41 +20,20 @@ Code from demiurge-chain
 These are licensed under the Apache License, Version 2.0, not under this
 license. Its text is LICENSES/Apache-2.0.txt.
 
-- products/arqade/tests/fixtures and docs/design/tokens.json, which are still
-  carried from demiurge-chain.
-- The files listed in LICENSES/from-demiurge-chain.txt, in products/qq,
-  products/arqade/qt, products/arqade/games and tools/qor-media, as they stood
-  on 29 October 2026, when the development of those paths moved to QOR OS
-  (docs/decisions/QOR-0015-the-products-are-developed-here.md).
+- docs/design/tokens.json, which is still copied from demiurge-chain.
+- The files listed in LICENSES/from-demiurge-chain.txt: QQ's Ember Climb
+  sample, carried from demiurge-chain without change and now kept in
+  tests/store/fixtures-demo/source/ember-climb.
 
-Changes made to those files after that, and files added to those four paths,
-are licensed under this license, as section 4 of the Apache License allows
-for modifications. A file from demiurge-chain changed in QOR OS says so near
-its top. The exception is ARQADE's five rule modules, which ARQADE's server
-shares. They are kept the same as demiurge-chain's and remain under the Apache
-License as they change:
+Changes made to those files in QOR OS are licensed under this license, as
+section 4 of the Apache License allows for modifications. A file from
+demiurge-chain changed in QOR OS says so near its top.
 
-- products/arqade/games/orbital/logic/rules.mjs
-- products/arqade/games/void-runner/logic/rules.mjs
-- products/arqade/games/synapse/logic/rules.mjs
-- products/arqade/games/rift-survivor/logic/rules.mjs
-- products/arqade/games/arenas/logic/arena.mjs
-
-QOR OS's own ARQADE games share their rules and their Node test with
-ARQADE's server in the same way, and their recorded runs sit with the
-fixtures above (docs/decisions/QOR-0017-arqades-new-games.md). They are
-written here under the Apache License, Version 2.0, and say so in their
-first line:
-
-- products/arqade/games/ever-rift/logic/rules.mjs
-- products/arqade/tests/ever-rift.test.mjs
-- products/arqade/games/darkveil/logic/rules.mjs
-- products/arqade/tests/darkveil.test.mjs
-- products/arqade/tests/darkveil-pilot.js
-- products/arqade/games/bellwick/logic/rules.mjs
-- products/arqade/tests/bellwick.test.mjs
-- products/arqade/tests/bellwick-pilot.js
-- products/arqade/tests/bellwick-solver.mjs
+QQ, ARQADE's app, games and tests, and QOR Media were set aside on
+18 December 2026 (docs/decisions/QOR-0030-bare-metal-first.md) and are not in
+the working tree. At the tag parked/2026-12-18 they remain under the terms
+this file stated for them there, including the Apache License for ARQADE's
+rule modules, their Node tests and the recorded runs ARQADE's server shares.
 
 Third-party components
 ----------------------

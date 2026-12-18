@@ -10,8 +10,8 @@ which, while this repository is private, only people with access to it can reach
 no public route yet, and one is a release gate ([ROADMAP](docs/ROADMAP.md#release-gates)).
 Include:
 
-- the affected component: the compositor, a service, an app, QQ, ARQADE, QOR
-  Media, the QOR core and vault, the image or updates;
+- the affected component: the compositor, a service, an app, the Store, the
+  QOR core and vault, the image or updates;
 - the commit SHA or version;
 - steps to reproduce, or a proof of concept;
 - the impact you expect: for example privilege escalation, sandbox escape,
@@ -89,14 +89,11 @@ plan. The prepared ruleset is not an enforced control.
   <kbd>Super</kbd>+<kbd>Esc</kbd>, the lock screen and any shell surface end that. No client
   hears the pointer while a shell surface is open, nor over anything of the shell's lying
   over its window ([SHELL.md](docs/design/SHELL.md#capturing-the-pointer)).
-- **The QQ Player keeps a game to its package** by two walls: QQ's own checks
-  (`products/qq/runtime/confinement.h`), and on Linux the kernel's
-  (`products/qq/player/sandbox.h`): Landlock for files and programs, seccomp for
-  the network.
-- **QQ Studio runs a project's code with the person's own reach**, since making a
-  game means running it. So a project made elsewhere runs nothing until they say
-  they trust it, nothing in it can bring in native code, and logic an AI agent
-  wrote runs only once the creator allows it.
+- **QQ, ARQADE and QOR Media are not in the working tree.** They are set aside at
+  the tag `parked/2026-12-18` until QOR OS boots and runs on bare metal
+  ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)). Their walls (the QQ
+  Player's confinement, Landlock and seccomp, and QQ Studio's trust and agent
+  controls) and their known limits are described there, and return with them.
 
 ## Known limits
 
@@ -144,15 +141,8 @@ Say so if you find a way past one; these are the walls we know are low.
   allowed to target it; a paused job alone does not establish host isolation.
 - **Under WSL, any Linux process can reach the Windows drive with the Windows user's rights.** Measured on 1 November 2026: with
   drives unmounted and interop off, a process with no privilege opened `AF_VSOCK` to Windows' 9P file server and attached to
-  `C:\`. Only a filter on the process closes that, as in `qor-ci`'s job sandbox and the QQ Player's wall. So nothing run in WSL
+  `C:\`. Only a filter on the process closes that, as in `qor-ci`'s job sandbox. So nothing run in WSL
   without such a filter is contained, whatever `wsl.conf` says. A device has no WSL.
-- **A game past QQ's own checks can still use local sockets on Linux,** which the display and sound need. The kernel's wall
-  refuses it the network and its files, not what listens on a local socket.
-- **On Windows the Player has only QQ's own checks.** Windows is a development
-  host, not the device. Qt Quick's `Canvas` (reads any picture) and `grabToImage`
-  (writes over any picture) and Qt Multimedia's camera, microphone, screen capture
-  and recorder types cannot be refused from inside the process. A stranger's game
-  plays only in the browser's sandbox (Demiurge's ADR-087).
 - **The bus trusts anyone who reaches it**, which is the person's own processes.
   Until games and apps are sandboxed (Phase 3), a process running as the person can
   crash whatever hosts the bus: Prism, with the simulator. Qt Remote Objects'
@@ -173,14 +163,6 @@ Say so if you find a way past one; these are the walls we know are low.
   A later stage moves the check off that thread.
 - **A same-user process can rewrite a widget** after it is checked and before Qt
   reads it, in a small window. A read-only image closes that (Phase 3).
-- **A process running as the person can drive QQ Studio.** Its tools' pipe admits
-  only that person, and has no token of its own, so any of their processes can use
-  an open Studio's tools. `QQ_ANTHROPIC_URL` and `QQ_KEYCHAIN_TARGET`, which the
-  checks use, are honoured too, so whoever starts Studio can send its agent's key to
-  another https server, or have it use another credential.
-- **Letting the agent play its logic is one switch for the session.** Off by
-  default, and it says logic runs with everything the person can reach. Once on, it
-  covers all the logic the agent writes in that session, unread.
 - **A process running as the person can spoil a product's start** by connecting
   first to its channel: the connection is refused as not the product Prism started,
   and the channel closes, so the product does not open. It cannot pose as the product.

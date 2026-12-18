@@ -11,8 +11,7 @@ Prism compositor · Lumen design · QQ engine · ARQADE · the QOR network · Qt
 </div>
 
 [QOROS.info](https://www.qoros.info) · [Developer connector](https://qorsync.dev) · [Current progress](OWNER.md) · [Masterplan](docs/ROADMAP.md) ·
-[Developer start](sdk/README.md) · [Documentation](docs/README.md) ·
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 This repository also owns the [QORSYNC.DEV homepage](site/README.md). Its deployment
 target is [Astra Matrix / QOR](https://vercel.com/astramatrix/qor), using `main`
@@ -23,38 +22,38 @@ QOR OS is a Linux operating system in development, targeting an experience drawn
 compositor and shell, the design system, the system services, the game engine
 and its studio, the arcade, the media player and the account system are all
 QOR OS's intended stack; the account service and full device integration remain unfinished.
-The [standalone Qonsole Windows slice](apps/qonsole/README.md) now runs Home and an
-original local sample with the installed Qt runtime; injected input is not a real
-controller or console pass. Qonsole and QPi are editions of one QOR OS with shared
-interfaces as the goal, not separate forks. The premium C++/Qt desktop and developer
-ecosystem remain the vision. Demiurge/QOR ID/Auth integration code and QPi work are
-on hold; [the canonical roadmap](docs/ROADMAP.md#alongside-the-phases--qonsole-device-edition)
-owns the capability matrix, next staging step and supported-route-only PS4/PS5 aspirations.
-It joins two projects
+
+**Bare metal first.** Since 18 December 2026 this working tree holds the operating
+system only: Prism, Lumen and QOR Kit, the platform plugins, the services and
+simulator, input, audio, the Store's engine, the first-party system apps, setup and
+the installer, the image recipe and the QOR core's link
+([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)). QQ, ARQADE, QOR Media,
+the Qonsole launcher, the Q Pi edition and the SDK are set aside, kept whole at the
+tag `parked/2026-12-18`, until QOR OS boots and runs natively on bare metal. Each
+comes back as an application on the booting system, by a record of its own.
+Demiurge/QOR ID/Auth integration code remains on hold.
+
+QOR OS joins two projects
 ([QOR-0002](docs/decisions/QOR-0002-one-repository-from-qtos-and-demiurge.md)):
 
 - **QTOS**, the operating system QOR OS grew from, brings Prism, a Wayland compositor whose
   shell and windows share one Qt Quick scene, plus the Lumen design language,
   system services, controllers, audio and a signed Store.
-- **Demiurge** is the QOR ecosystem. It brings the QQ game engine and QQ
-  Studio, ARQADE, QOR Media, QOR ID, Social and the Rust core that holds the
-  keys.
+- **Demiurge** is the QOR ecosystem. It brought the QQ game engine and QQ
+  Studio, ARQADE and QOR Media (now set aside), and QOR ID, Social and the Rust
+  core that holds the keys, which stay in demiurge-chain.
 
 See [**VISION.md**](VISION.md) for the whole concept, and [OWNER.md](OWNER.md)
-for where it stands today.
-
-Building an app, asset or agent integration? Start with the
-[developer routes](sdk/README.md#choose-your-integration). They link the actual
-source, tools and boundaries for each system, including QQ's agent interface and
-the upstream QOR Launcher and DRC-369 work. The installable public SDK remains a
-roadmap deliverable; this repository currently provides in-tree templates and tools.
+for where it stands today. The installable public SDK remains a roadmap
+deliverable; the in-tree developer catalogue and app template are set aside with it.
 
 ## Who it is for
 
 Design targets for QOR OS 1.0. The [PC Alpha evidence matrix](site/os/content/en/alpha/compatibility.md) records what has actually run
 ([QOR-0007](docs/decisions/QOR-0007-what-1-0-ships.md)).
 [The roadmap](docs/ROADMAP.md) says which parts are built and which are
-still to come.
+still to come. The QQ, ARQADE and QOR Media parts below wait while those products
+are set aside ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
 
 | | |
 |---|---|
@@ -95,7 +94,7 @@ Requirements:
 - **Qt 6.12.0 for MSVC 2022 64-bit**, commercial; the module list is in
   [docs/BUILDING.md](docs/BUILDING.md);
 - **Visual Studio 2022 Build Tools**, with the C++ workload;
-- **Python 3.12+**, matching CI and the offline developer tooling;
+- **Python 3.12+**, matching CI and the repository tooling;
 - **Rust 1.91+**, for the QOR core.
 
 CMake and Ninja come with Qt's tools.
@@ -106,11 +105,10 @@ cd qor-os
 .\tools\dev\build.ps1 -Preset ci-windows -Test # separate build folder; preserves a running windows-release shell
 .\tools\dev\run.ps1 -Preset ci-windows      # simulation lock screen (any password unlocks)
 .\tools\dev\run.ps1 -Preset ci-windows -- --unlocked --open files,music
-.\tools\dev\products.ps1                    # QQ, ARQADE and QOR Media: build and test
 ```
 
 These are development simulator commands, not
-device-login or Q Pi instructions. Check the [build prerequisites and resource
+device-login instructions. Check the [build prerequisites and resource
 guards](docs/BUILDING.md) before starting jobs on the owner's workstation.
 
 Then try:
@@ -118,7 +116,6 @@ Then try:
 - <kbd>Ctrl</kbd>+<kbd>Space</kbd> to open Beam. Type `set`, `dark`, `12*12` or `glass`.
 - <kbd>Ctrl</kbd>+<kbd>↑</kbd> for Overview, and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd> to switch Spaces.
 - Plug in a game controller (Xbox, PlayStation, Stratus and others) and accept the prompt to drive everything with it.
-- Open QQ Studio (`build\products\qq\qq-studio.exe`) and play the Orb Run sample (`products\qq\samples\orb-run`).
 
 On Linux, Prism runs as a real Wayland compositor nested in your session; see
 [docs/BUILDING.md](docs/BUILDING.md#prism-the-wayland-compositor-linux).
@@ -133,13 +130,16 @@ On Linux, Prism runs as a real Wayland compositor nested in your session; see
 | [`services/`](services/), [`sim/`](sim/) | System service contracts and **QOR.Services**; the simulated services and `qor-simd` |
 | [`store/`](store/), [`apps/`](apps/) | The signed Store; first-party apps (Files, Music, Notes, Terminal, Monitor, Settings, Store) |
 | [`platform/`](platform/) | Lumen `QStyle` for Qt Widgets, the `qor` platform theme, a widgets gallery |
+| [`setup/`](setup/) | `qor-setup`, the private first-run welcome, and `qor-install`, the guarded VM installer |
 | [`core/`](core/) | The **QOR core**, built from demiurge-chain at a pinned commit ([QOR-0003](docs/decisions/QOR-0003-the-qor-core-at-a-pinned-commit.md)) |
-| [`products/qq/`](products/qq/) | **QQ**, the QOR Engine: runtime, QQ Studio, QQ Player, the agent's tools (from demiurge-chain, developed here since [QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md)) |
-| [`products/arqade/`](products/arqade/) | **ARQADE**: the Qt app and its games (developed here), and their replay fixtures (carried) |
-| [`tools/qor-media/`](tools/qor-media/) | **QOR Media**: player, viewer, editor and PDF reader (from demiurge-chain, developed here) |
-| [`image/`](image/) | Fedora image preparation and private VM evidence; Q Pi native software checks, with full product, image and hardware acceptance still open |
-| [`sdk/`](sdk/), [`tools/`](tools/), [`tests/`](tests/) | App template; `qorctl`, generators, dev, CI and upstream scripts; tests |
+| [`image/`](image/) | The Fedora image recipe, installer branding and the private VM lab, with full device acceptance still open |
+| [`tools/`](tools/), [`tests/`](tests/), [`cmake/`](cmake/) | `qorctl`, generators, dev, CI, image, Store and upstream scripts; tests; build modules |
+| [`site/`](site/) | The QORSYNC.DEV homepage and the OS website, built separately |
 | [`docs/`](docs/) | Architecture, building, development, CI, performance, roadmap, design, decisions |
+
+QQ (`products/qq/`), ARQADE (`products/arqade/`), QOR Media (`tools/qor-media/`),
+Qonsole (`apps/qonsole/`), Q Pi (`image/pi/`) and the SDK (`sdk/`) are at the tag
+`parked/2026-12-18` ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
 
 ## Documentation
 
@@ -161,28 +161,24 @@ tree contains:
 
 - the Prism shell, carried from QTOS, which runs in simulation on
   Windows and as a nested Wayland compositor on Linux;
-- QQ, ARQADE and QOR Media sources and build/test harnesses; results and open
-  failures are scoped to their recorded revision and environment in the roadmap;
 - the QOR core at demiurge-chain `6a4822d`, with every module the Windows
   launcher has (`desktop`);
 - one name throughout: QOR OS
   ([QOR-0009](docs/decisions/QOR-0009-the-name-is-qor-os.md)).
 
-Now under way: **Phase 1 · One stack**, the products running inside Prism on
-Linux, driven by a controller. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Now under way: **Phase 1 · One stack**, amended by
+[QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md): Prism with Lumen, Home
+and the system applications running on native Linux on the reference laptop,
+with a DualSense and sound, and Linux CI running the operating system's suites.
+Phase 3, booting and playing PC games, comes before Phase 2, identity and keys.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Qt CI jobs remain paused pending runner isolation; historical green jobs are not
 current readiness. The private x86-64 VM installation/reboot evidence is separate
-from full device acceptance. Native ARM64 development builds and selected software
-checks now pass on the Pi, including the core-enabled OS, complete QQ gameplay,
-security, Studio, workspace and game-build suites, and creator journeys. The
-latest scene suite also passes with memory/undefined-behavior sanitizers and
-leak checking. Native QQ lint now passes with zero warnings across Runtime,
-Player and Studio. These are scoped software results: Agent logging and Player
-frame-rate failures, the Rust dependency warning, other product/Windows checks
-and physical-device acceptance remain open. No bootable
-Pi image is accepted. [OWNER.md](OWNER.md) gives the current handoff and
-[image/README.md](image/README.md) keeps the exact evidence and remaining gates.
+from full device acceptance. Earlier results for the set-aside products and the
+Q Pi edition are dated history, kept with them at the tag. [OWNER.md](OWNER.md)
+gives the current handoff and [image/README.md](image/README.md) keeps the image
+evidence and remaining gates.
 
 ## License
 

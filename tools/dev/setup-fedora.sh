@@ -3,8 +3,8 @@
 #
 # Makes a Fedora Workstation installation a QOR OS development machine: the
 # build tools and libraries, NVIDIA's driver signed for Secure Boot, Rust,
-# the commercial Qt 6.12 kit, QOR OS and its products built, and Prism run
-# with them. docs/BUILDING.md ("Linux on a machine of its own") says how to
+# the commercial Qt 6.12 kit, QOR OS built, and Prism run. The products were
+# set aside by QOR-0030 (tag parked/2026-12-18). docs/BUILDING.md ("Linux on a machine of its own") says how to
 # install Fedora on an external SSD first.
 #
 #   tools/dev/setup-fedora.sh            # every step in order, stopping where a reboot is needed
@@ -13,8 +13,8 @@
 #   tools/dev/setup-fedora.sh nvidia     # NVIDIA's driver from RPM Fusion, signed for Secure Boot
 #   tools/dev/setup-fedora.sh rust       # rustup, with the Rust CI uses
 #   tools/dev/setup-fedora.sh qt         # the commercial kit in ~/Qt (a Qt Account sign-in first)
-#   tools/dev/setup-fedora.sh build      # QOR OS (linux-release) and the products, without their suites
-#   tools/dev/setup-fedora.sh play       # Prism in this session, with the products and the QQ samples
+#   tools/dev/setup-fedora.sh build      # QOR OS (linux-release)
+#   tools/dev/setup-fedora.sh play       # Prism in this session
 #
 # Each step can be run again: what is already in place is left as it is. It
 # asks for sudo where it installs system packages, and never prints a
@@ -27,7 +27,6 @@ QT_ROOT=${QOR_QT_ROOT:-$HOME/Qt}
 QT=$QT_ROOT/6.12.0/gcc_64
 RUST=1.98.1
 BUILD=$REPO/build/linux-release
-PRODUCTS=$REPO/build/products-linux
 
 say() { printf '\n== %s\n' "$*"; }
 usage() { sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'; }
@@ -69,10 +68,6 @@ step_check() {
     echo "Rust: $(command -v rustc > /dev/null && rustc --version || echo none)"
     echo "Qt 6.12: $([ -x "$QT/bin/qmake" ] && echo "$QT" || echo "not in $QT")"
     echo "Prism: $([ -x "$BUILD/prism/compositor/prism" ] && echo built || echo 'not built')"
-    local p
-    for p in arqade/arqade media/qor-media qq/player/qq-player qq/studio/qq-studio; do
-        echo "${p##*/}: $([ -x "$PRODUCTS/$p" ] && echo built || echo 'not built')"
-    done
 }
 
 step_packages() {
@@ -171,23 +166,15 @@ step_build() {
     export PATH=$HOME/.cargo/bin:$PATH QOR_QT_DIR=$QT
     cmake --preset linux-release
     cmake --build --preset linux-release
-    say "The products, without their suites"
-    "$REPO/tools/dev/products.sh" --qt "$QT" --build-only
 }
 
-# Prism in a window of this session (GNOME's Wayland, or X11), with the
-# products where Prism finds them and the QQ samples in Home and the Library.
+# Prism in a window of this session (GNOME's Wayland, or X11).
 # On a hybrid laptop GNOME runs it on the Intel GPU; QOR_PLAY_GPU=discrete
 # runs it on the other, through switcheroo-control.
 step_play() {
     local prism=$BUILD/prism/compositor/prism
     [ -x "$prism" ] || { echo "Prism is not built: run the build step." >&2; exit 1; }
-    export QOR_ARQADE=$PRODUCTS/arqade/arqade
-    export QOR_MEDIA=$PRODUCTS/media/qor-media
-    export QOR_QQ_STUDIO=$PRODUCTS/qq/studio/qq-studio
-    export QOR_QQ_PLAYER=$PRODUCTS/qq/player/qq-player
-    export QOR_GAMES=$REPO/products/qq/samples
-    say "Prism: Guide (the PS button) opens Home; Orb Run is among the games"
+    say "Prism: Guide (the PS button) opens Home"
     if [ "${QOR_PLAY_GPU:-}" = discrete ] && command -v switcherooctl > /dev/null; then
         exec switcherooctl launch "$prism" --unlocked "$@"
     fi

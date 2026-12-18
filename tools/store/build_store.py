@@ -49,7 +49,7 @@ CATALOG = REPO / "store" / "catalog"
 STORE_PUB = REPO / "store" / "keys" / "store.pub"
 FIXTURES = REPO / "tests" / "store" / "fixtures"
 DEMO = REPO / "tests" / "store" / "fixtures-demo"
-EMBER_CLIMB = REPO / "products" / "qq" / "samples" / "ember-climb"
+EMBER_CLIMB = REPO / "tests" / "store" / "fixtures-demo" / "source" / "ember-climb"
 APACHE_LICENCE = REPO / "LICENSES" / "Apache-2.0.txt"
 # Never a new folder while the old one holds the keys: `build` would create a new store key, and every installation
 # trusts the old one.

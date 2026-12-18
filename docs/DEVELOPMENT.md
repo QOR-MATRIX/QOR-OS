@@ -2,9 +2,10 @@
 
 Conventions, recipes and debugging techniques for working on QOR OS. Read
 [ARCHITECTURE.md](ARCHITECTURE.md) first, and [`AGENTS.md`](../AGENTS.md) for
-the rules that bind every change. The products (QQ, ARQADE, QOR Media) keep
-the conventions they had in demiurge-chain; see [UPSTREAM.md](UPSTREAM.md)
-before changing them.
+the rules that bind every change. The products (QQ, ARQADE, QOR Media), Qonsole,
+Q Pi and the SDK are set aside by
+[QOR-0030](decisions/QOR-0030-bare-metal-first.md); their recipes from this guide
+are kept with them at the tag `parked/2026-12-18`.
 
 ## 1. Daily loop
 
@@ -12,19 +13,8 @@ For the public homepage, use the independent Node 24 workflow in
 [`site/README.md`](../site/README.md). Its source belongs here and its Vercel
 target is recorded in [HOSTING.md](HOSTING.md); it does not build the Qt system.
 
-For a new subsystem, begin with the [developer guide](../sdk/README.md) or
-`python tools/dev/developer.py list`. `show <id> --json` supplies its source,
-prerequisites and action boundaries to an agent without launching that tool.
-`check --json` validates catalogue structure and references offline. These need
-Python 3.12 only; they do not qualify a build environment or grant execution rights.
-
-For the independent [Qonsole source slice](../apps/qonsole/README.md), the installed
-Qt 6.12 tools can load its actual Qt Quick component without an OS configure/build.
-Keep those injected-key/action fixtures separate from real controller evidence;
-the visible Window smoke is not a full product/isolation or console pass.
-The [roadmap](ROADMAP.md#alongside-the-phases--qonsole-device-edition) owns its
-next provenance/staging gate. QPi and new Demiurge/QOR ID/Auth integration code
-are on hold; do not use their historical recipes as current execution authority.
+New Demiurge/QOR ID/Auth integration code is on hold; do not use its historical
+recipes as current execution authority.
 
 On the owner's Windows machine, use `ci-windows` for changes while the
 `windows-release` shell may be running. Never kill or relink that shell.
@@ -47,36 +37,24 @@ produces deterministic frames you can compare before and after a change.
 Before a local heavy job, inspect QOR's worktrees and active QOR build/test workers. Identify their current project-local
 build wrapper and check its actual operating-system lock; a leftover holder note does not mean the lock is held. Reuse that
 QOR lock and keep heavy jobs serial. Preserve active workers and unfinished changes. Local implementation follows QOR's
-worker and lock state. Image/Q Pi work also uses the unchanged 3-GiB guard in
+worker and lock state. Image work also uses the unchanged 3-GiB guard in
 `tools/image/vm_resources.py` and a measured scratch budget. Never manage unrelated
 services to obtain headroom. The original Windows/WSL coordinator remains in
 place. `tools/dev/heavy.py` supplies the separate
 [native Linux coordinator](../image/README.md#native-linux-heavy-job-coordination):
 one designated account/namespace, permanent OS lock, guarded RAM admission and
 an incomplete-run marker that requires reviewed recovery. It does not wrap raw
-builds automatically. On 11 November the native Pi ran all 80 focused resource/
-coordinator cases and its production lock check successfully. Access was restored
-on 12 November, followed by native parser, Prism and selected QQ checks. On
-13 November the existing restricted SSH route, permanent lock inode and reviewed
-source snapshot were reverified before continuing. See the image guide for the
-exact scopes. Recheck that host's workers and resources before each job;
-dependency closure and measured build-budget qualification remain separate.
-Windows/WSL resources are not inferred from the Pi.
+builds automatically. It was qualified on the Pi builder on 11 November; that
+builder is set aside with Q Pi, and the image guide keeps the scope. Recheck a
+native host's workers and resources before each job; dependency closure and
+measured build-budget qualification remain separate. Windows/WSL resources are
+not inferred from another host.
 
-On Windows, qualify each product runtime selection before launching it. QQ uses
-Qt Multimedia, whose Windows audio backend is not disabled by the core's
-`QOR_AUDIO_OUTPUT=null` switch. Offscreen software rendering and private profile
-folders do not isolate audio devices or Windows Credential Manager. Full product
-runtime suites therefore still need a qualified device/keyring boundary.
-The 15 November local continuation selects only AgentPanel's three inert-controller
-checks from `tst_agent`: `agentStatusAndKeyProblemsArePlainText`,
-`agentStepRowsStayBoundAndPlain` and `agentPanelFollowsItsCurrentController`.
-Their initialization and selected paths create no audio engine and call no
-keychain or provider. `QT_D3D_ADAPTER_INDEX` is set to bypass QQ's adapter probe;
-`QT_QPA_PLATFORM=offscreen` and `QT_QUICK_BACKEND=software` keep their windows
-hidden and software-rendered. These selected checks do not qualify the complete
-Agent suite. Preserve the selection, environment, original test limits and logs
-with the [Windows build evidence](BUILDING.md#windows-primary-development-platform).
+On Windows, the core's `QOR_AUDIO_OUTPUT=null` switch does not disable Qt
+Multimedia's Windows audio backend, and offscreen software rendering and private
+profile folders do not isolate audio devices or Windows Credential Manager. The
+15 November product-runtime selections that worked around this are in this guide
+at the tag `parked/2026-12-18`.
 
 ## 2. C++ conventions
 
@@ -135,27 +113,18 @@ with the [Windows build evidence](BUILDING.md#windows-primary-development-platfo
 - `all_qmllint` must stay at zero warnings. The root `.qmllint.ini` uses Qt's `MaxWarnings=0` setting to make warnings fail
   the native command, including generated commands using `--bare`; it does not alter categories or suppress findings.
   See [Qt's qmllint settings](https://doc.qt.io/qt-6/qtqml-tooling-qmllint.html#settings).
-- Audit structured output for every module, not only printed warning lines.
-  Run `qqruntime_qmllint_json`, `qq-player_qmllint_json` and
-  `qqstudio_qmllint_json` separately in a QQ build: aggregate targets can stop
-  at the first failing module. Preserve exit codes and diagnostic severities.
-  [BUILDING.md](BUILDING.md) records the native SpatialAudio diagnosis, its
-  negative controls and the narrowly scoped build-local metadata correction.
-  Keep the installed SDK unchanged; never suppress findings to compensate for
-  missing type dependencies.
-- AgentPanel keeps its required `QtObject` controller interface. Its
-  `_designerState(): var` accessor reads the current object for both bindings
-  and method calls. The inert controller regression covers replacement,
-  action receivers and key-input clearing; the full Agent suite retains the
-  real DesignLoop checks. Do not narrow a compatible public interface merely
-  to satisfy tooling, or replace live reads with a cached object.
+- Audit structured output for every module, not only printed warning lines:
+  run each module's `_qmllint_json` target separately, because aggregate targets
+  can stop at the first failing module. Preserve exit codes and diagnostic
+  severities. Keep the installed Qt kit unchanged; never suppress findings to
+  compensate for missing type dependencies.
+- Do not narrow a compatible public interface merely to satisfy tooling, or
+  replace live reads with a cached object.
 - A QML module exposing C++ types declares the QML modules owning their C++ base types in `qt_add_qml_module(DEPENDENCIES ...)`.
-  QQ declares `QtQuick3D` for SoftDot and TileGeometry. This supplies type information without adding auto-imports;
+  This supplies type information without adding auto-imports;
   see [Qt's module-dependency guidance](https://doc.qt.io/qt-6/qt-add-qml-module.html#declaring-module-dependencies).
-- ScreenText and ScreenButton bind their nested drawing Components to their owning screen part with
-  `pragma ComponentBehavior: Bound`. Their outer ids then have known types and remain tied to the same instance when
-  ScreenPart creates the visual on an overlay. Do not apply this to delegates using implicit model context properties;
-  Qt requires explicit properties there. See [Qt's component-context rules](https://doc.qt.io/qt-6/qtqml-documents-structure.html#componentbehavior).
+- QQ's lint, AgentPanel and screen-part conventions are set aside with QQ; they
+  are in this guide at the tag `parked/2026-12-18`.
 
 ## 4. Performance rules
 
@@ -383,7 +352,6 @@ socket, a game, a Wayland client, a device) has a test from the hostile side, an
 ```bash
 cmake --preset linux-asan && cmake --build --preset linux-asan
 ctest --preset linux-asan -LE gpu
-QOR_SANITIZE=address,undefined tools/dev/products.sh --product qq --tests tst_lockdown --build-root ~/qor-build/products-asan
 ```
 
 - `tools/ci/check_hardening.py <build folder>` reads back each program's mitigations, and fails a folder that is the Store's
@@ -392,7 +360,8 @@ QOR_SANITIZE=address,undefined tools/dev/products.sh --product qq --tests tst_lo
   goes in `tools/ci/secrets-allowed.txt` with its reason.
 - `prism_untrusted` (`tests/prism/untrusted.e2e.json`) runs Prism with clients that lie about themselves.
 - `tst_pointercapture` runs Prism with raw Wayland clients that try to take the pointer.
-- `tst_lockdown` plays games that try to get out, and `tst_player` shows the kernel's wall holding them.
+- QQ's `tst_lockdown` and `tst_player`, which played games that try to get out against the Player's kernel wall, are
+  set aside with QQ (QOR-0030) and are at the tag `parked/2026-12-18`.
 - **To add a CI action or a download**, pin it by commit or SHA-256. Anything that downloads a tool to run it goes in the
   Security workflow, on a hosted runner, never on the workstation.
 
@@ -401,26 +370,11 @@ QOR_SANITIZE=address,undefined tools/dev/products.sh --product qq --tests tst_lo
 Prism starts the products itself and lays out their windows
 ([ARCHITECTURE.md](ARCHITECTURE.md#hosted-by-prism)). It finds each where
 `QOR_ARQADE`, `QOR_MEDIA`, `QOR_QQ_STUDIO` or `QOR_QQ_PLAYER` points, else
-beside its own program. On Linux, after `tools/dev/products.sh` has built
-them:
-
-```bash
-export QOR_ARQADE=$PWD/build/products-linux/arqade/arqade
-export QOR_MEDIA=$PWD/build/products-linux/media/qor-media
-export QOR_QQ_STUDIO=$PWD/build/products-linux/qq/studio/qq-studio
-export QOR_QQ_PLAYER=$PWD/build/products-linux/qq/player/qq-player
-export QOR_GAMES=$PWD/products/qq/samples   # the QQ games Home and the Library offer
-./build/linux-release/prism/compositor/prism --unlocked
-```
-
-ARQADE and QQ Studio are then in Beam. Home and the Library (Guide, or Beam's
-Home and Library) offer every game and the person's media: QQ games from
-`QOR_GAMES`, else `share/qor-os/games` beside Prism and in the data folder;
-the person's own QQ projects in Documents; the ARQADE entries in `Library::arqadeGames()`; and video, music and
-pictures. A game plays in the QQ Player (`Desktop.playQQGame(scene)`) or in
-ARQADE (`Desktop.playInArqade(game)`), and QOR Media opens the files
-(`Desktop.openInMedia(path, kind)`), where they stopped when the Library
-knows.
+beside its own program, and the Library reads QQ games from `QOR_GAMES`. That
+host side stays in the tree and depends on no product's code; `prism_products`
+(above) tests it with stand-ins. The products themselves are set aside by
+[QOR-0030](decisions/QOR-0030-bare-metal-first.md), so the recipe that ran them
+inside Prism is in this guide at the tag `parked/2026-12-18`.
 
 ### Add an icon
 
@@ -476,143 +430,23 @@ is useful from outside, a `qorctl` command or an `Intents` action.
 
 ### Change a product
 
-Make the change here. A file from demiurge-chain (listed in
-`LICENSES/from-demiurge-chain.txt`) gets a `Changed for QOR OS:` comment near
-its top (Apache-2.0 §4(b)); a new file gets QOR OS's SPDX header. Keep the
-product's own formatting, and run `tools/dev/products.ps1` and
-`tools/dev/products.sh`, since a change for one platform must keep the other
-as it was. A change to ARQADE's rules is also made upstream, with its fixture
-([UPSTREAM.md](UPSTREAM.md#changing-a-games-rules)).
+The products are set aside by [QOR-0030](decisions/QOR-0030-bare-metal-first.md).
+There is no product here to change until a later record brings one back; it
+restores the product's paths from the tag `parked/2026-12-18` with its build, CI,
+tests and documents. The recipes for changing a product, continuing native
+product qualification on the Pi (with the 15 and 16 November Agent, profiling and
+client-format diagnostics) and pulling ARQADE's fixtures are in this guide at
+that tag.
 
-### Continue native product qualification
-
-Start with the [canonical roadmap](ROADMAP.md#q-pi-development-edition) and
-[native build evidence](BUILDING.md#q-pi-preparation). Discover the relevant
-entry points without running them or opening a provider account:
-
-```bash
-python3 tools/dev/developer.py show q-pi --json
-python3 tools/dev/developer.py show qq-mcp --json
-```
-
-For each native continuation:
-
-1. Record the source revision or snapshot/overlay hashes, the actual binary hash,
-   Qt/Rust versions and selected preset. Compare the files that the binary uses
-   with the current tree. A cached executable does not validate later source edits.
-   Include the tracked test-support files: the hidden product procedure uses
-   `tools/dev/secret-service.py`, an in-memory fake keyring, with its private bus.
-   A filtered snapshot that omits this fixture cannot run the complete procedure.
-   This fixture is repository code; actual credentials and provider keys stay out
-   of snapshots. The harness refuses its absence before starting test services.
-   Preserve raw hashes even when a review finds only line-ending differences;
-   record that comparison separately instead of silently normalizing evidence.
-2. Use the [original native coordinator and resource checks](../image/README.md#native-linux-heavy-job-coordination).
-   Observe sustained headroom with the worker resident and monitor the run. Keep
-   the 3,072-MiB floor; a refusal does not authorize service changes or another
-   identical attempt.
-3. Keep application tests on a private display with inaccessible hardware devices,
-   desktop sockets and external networking when claiming software isolation.
-   Derive the renderer expectation from the available devices and verify the
-   renderer actually used. Environment flags alone are not a device boundary;
-   trusted product-test isolation does not qualify a CI runner.
-4. Record render-worker count, outer time budget, Qt watchdog and test selection.
-   A diagnostic cut-off is an incomplete run, not an assertion failure or a pass.
-   Preserve it when testing a changed configuration. Keep every test assertion
-   and performance floor; a passing selected case does not replace the full suite.
-5. Preserve commands, environment choices, failures/skips and hashed evidence
-   under `build/`. Check that the coordinator exits cleanly, then update the
-   canonical roadmap and owner brief with the exact acceptance scope. Full
-   products, sanitizers, the creator/player journey and hardware remain distinct.
-
-The Agent logging investigation in 15 November session-09 distinguishes the
-wall-clock `wait` tool from delivered logic-frame callbacks. Preserve its 600 ms
-request and `times > 5` assertion; count natural callbacks and observe the log
-before treating absent text as a logger defect. Temporary explicit callbacks
-can test error capture/counting, but cannot qualify frame timing. Restore and
-hash the original source and executable after such a diagnostic, then run the
-original focused cases. Resume broader acceptance only after the focused
-failure is resolved. Session-10 adds client render-phase/CPU timestamps and
-matched Wayland frame requests, commits and callbacks. Its viewport-opacity
-control changes the draw workload only for diagnosis; it cannot qualify the
-original test. Immediate replay has pending scene-deletion interference, so it
-is not a clean shader-cache comparison. Session-11 uses the installed gprofng
-2.44 timer sampler at 10 ms, with a 60-second collector ceiling separate from
-the unchanged suite limits. Its initial signal-control attempt records no usable
-samples. The API-controlled attempt also collects startup; use the recorded
-resume/pause sample interval (`sample_select 2`), not the unfiltered totals, for
-first-frame attribution. Keep collector warnings, unresolved addresses, raw
-experiment hashes and the same-binary unprofiled overhead comparison.
-
-Mesa's diagnostic `LP_NO_RAST=1` separates rasterization from the remaining
-render-thread work; it suppresses pixels and must never enter acceptance or
-production defaults. The separate Vulkan/lavapipe probe uses the installed
-`lvp_icd.json` and `QSG_RHI_BACKEND=vulkan`, verifies the actual CPU device and
-Qt backend, and retains every existing device boundary. It is available but
-does not meet the callback gate. Both flags and every test overlay are removed
-before the final original focused run. The dominant cost is software drawing;
-session-12 maps 1.86 of 1.87 unknown sampled CPU-seconds to texture sampling
-and fragment variants using valid LLVM JIT objects. Capture only within a bounded
-diagnostic, preserve raw objects, reject invalid ELF and ambiguous ranges, and
-never map addresses across process lifetimes. The library-local descriptor
-lookup corrected the initial empty capture; ten invalid saved objects caused a
-post-analysis failure and remain excluded. Record profiler overhead separately
-from symbol-snapshot work after observation. The single Sun-shadow control does
-not resolve the callback gate and changes pixels; it is not a production fix.
-
-Keep the test's logging contract separate from its implicit throughput demand.
-A proposed deterministic fixture must use actual QML exceptions through the
-production message handler and MCP log reads, verify exact repeat counts and
-incremental cursor updates, and prevent unrelated frame emissions. It cannot
-replace the original natural-frame gate or establish responsiveness. No such
-test correction or production optimization is implemented here. Session-13 verifies
-actual V3D access only in a separate sandbox; keep the existing software fence.
-Expose only `/dev/dri/renderD128` after checking its identity and permissions,
-not a primary display node. Qt's documented `eglfs_kms` headless configuration
-allows the private compositor to advertise hardware client buffers without
-touching the desktop. Its lack of physical vsync changes the timing environment.
-The original client selects desktop OpenGL 3.1 and misses GLSL 150 shader
-variants; OpenGL ES 3.1 is verified only in the direct probe and compositor.
-Do not spoof driver versions or disable shader warnings. A bounded reversible
-client-format diagnostic must verify the actual API, whole viewport and unchanged
-focused assertions before a production selection policy is considered. Qt's
-`QSG_RHI_BACKEND=gles2` is an alias for its GL backend, not an ES-context guarantee.
-Both renderer image checks pass the narrow UI assertions, but only the llvmpipe
-control draws the sky and environment lighting correctly. Preserve the captured
-images and trace data; do not treat that UI pass as viewport acceptance.
-No new sanitizer/full-suite result is claimed. Hash original sources and
-executables, check both permanent locks and workers, and seal the new receipts.
-For software support, map the existing dominant generated sampler's resource
-binding to a Qt material/pass before another single-variable diagnostic; avoid
-repeating broad suites or removing image content as a production fix.
-See the [measured callback timeline](PERFORMANCE.md#qq-agent-callback-timing-2026-11-15-isolated-pi-software-rendering).
-
-The 16 November client-format diagnostic establishes actual V3D/ES 3.1 through
-`QSurfaceFormat::setDefaultFormat` before application creation. A small temporary
-client-only library uses the public Qt API; original sources and executable bytes
-stay unchanged, and the compositor does not load it. Its observer-only control
-confirms the default format returns to its original value in another process.
-Treat this loader mechanism as a reversible diagnostic, not a deployment method.
-Shader errors and missing sky/lighting disappear, but the unchanged Agent repeat
-gate fails with three. Full images, all reached assertions and separate wire/QML
-callback counts are in the [ES diagnostic](PERFORMANCE.md#client-only-es-31-diagnostic-2026-11-16).
-Do not install a graphics-selection policy or change the test contract from this
-partial result. The next bounded profile should isolate first-Play client work
-from presentation waits in the same ES environment. Deterministic logging coverage
-must protect consecutive-only coalescing across warning interleaving while leaving
-natural-frame acceptance intact.
-
-### Pull ARQADE's fixtures and the one look from upstream
+### Pull the one look from upstream
 
 `status` compares against the local upstream clone's last fetched `origin/main`;
 it does not fetch. `pull` fetches and creates commits, so use it only for an
 owner-authorised upstream update from a clean tree, preserving existing work.
 
 ```bash
-tools/upstream/demiurge.sh status          # last upstream commits, whether ARQADE's rules match, the core's pin
-tools/upstream/demiurge.sh pull            # merge demiurge-chain main's fixtures and copy its tokens.json
-pwsh tools/dev/products.ps1                # build and test the products against them
-tools/dev/products.sh                      # and on Linux
+tools/upstream/demiurge.sh status          # the core's pin, and whether the look matches upstream main
+tools/upstream/demiurge.sh pull            # copy the look (docs/design/tokens.json) from demiurge-chain main
 ```
 
 Update the state tables in [UPSTREAM.md](UPSTREAM.md) in the same change.
@@ -646,86 +480,9 @@ and mark any record it supersedes or amends.
 | Service traffic | `qorctl watch`; `QT_LOGGING_RULES="qt.remoteobjects*=true"` |
 | Frame pacing | `qor-shell --benchmark 8 --benchmark-out bench.json` |
 
-The 16 November backport preparation provides a pinned two-line kernel patch
-and six default-off KUnit cases under `image/pi/kernel-wait-bo/`. Patch/reverse
-and ARM64 object compilation pass; no kernel suite, full link or boot has run.
-The [review and rollback runbook](../image/README.md#pi-kernel-wait-bo-backport-review)
-defines exact source/hash checks, negative-control testing and separate kernel
-identities. Normal boot files already select a different kernel from the running
-baseline, so recovery must be verified before any trial. Preserve the original
-QOR test gate and sealed evidence. Receipts:
-`build/development-2026-11-16/session-06/`.
-
-The owner-authorized session-08 provisions 218 pinned Debian ARM64 dependency
-payloads in a private root. Signed metadata and all archive hashes verify;
-offline compiler/linker, bison/flex and paused QEMU startup checks pass.
-The host package database, kernel and boot files are preserved. This is a
-read-only tool root, not a configured Debian installation or kernel-test pass.
-The original guard records 158 samples, minimum 7,214 MiB. The
-[builder lock and runbook](../image/README.md#private-builder-dependencies-provisioned)
-record the exact scope and reuse checks. Kernel tests and full kernel linkage
-were unrun in that dependency phase. Its receipts remain in
-`build/development-2026-11-16/session-08/`; session-07 remains sealed.
-
-Sessions-09/10 complete the pinned-source normal kernel regression in isolation.
-The control reproduces the busy zero-poll defect: one expected failed case and
-five passes; each of its 16 busy probes voluntarily sleeps once. The corrected
-kernel passes all six unchanged cases, with zero voluntary switches in those
-16 probes. Both runs have zero skips/timeouts and verified separate call-path
-traces. ARM64, 16-KiB pages, HZ250 and PREEMPT=y are retained. Both Images and
-their seven matched modules build with zero warnings after a shared, pinned
-two-line kernel-doc overlay; the V3D fix and regression assertions are unchanged.
-The read-only compiler extension preserves the stock ARM32 compatibility vDSO.
-An initial corrected guest exposed a stale copied control object; that failure
-is retained. The accepted build explicitly recompiles the changed object and
-records its different hash and disassembly before execution. Each final guest
-has 30 paused-VM resident admission samples before boot, within the unchanged
-300-second outer guest limit.
-The guarded build, review and guest stages record 702 samples, minimum 6,919 MiB, above
-3,072 MiB. This is a synthetic-fence kernel regression in a software-emulated
-guest, not a real GPU buffer, QOR frame-rate improvement or Pi installation.
-Kernel address/lock checking, production packaging, asynchronous completion/
-interruption integration and physical recovery remain pending. The original
-QOR gameplay/software failures, image outliers and Release/isolated-CI gates
-remain open. Next: run the corrected suite with kernel address and lock checking
-in a separate reviewed configuration. PR #10 stays draft. See the
-[normal guest results](../image/README.md#normal-isolated-kernel-regression-verified);
-receipts: `build/development-2026-11-16/session-10/`, preserving session-09.
-
-Session-11 separately verifies the unchanged six cases under Generic KASAN
-(kernel memory-error detection) and lockdep (lock dependency validation), with
-GCC outline, stack/vmalloc instrumentation and atomic-sleep checks. All six
-pass with zero skips/timeouts and zero voluntary switches in the 16 busy polls.
-Both handler/test objects contain ASan imports; the guest verifies runtime
-symbols and debug_locks=1 before/after the suite and before shutdown. The
-primary-only guest exits normally in 150.437 seconds within the same 300-second
-bound, including 30 paused-QEMU resident samples. Normal session-10 regression
-and traces remain separate evidence; no physical Pi kernel is booted here.
-
-The first debug build exposes a vendor USB missing-prototype error. A separate
-test-build overlay moves the existing exported allocator declaration outside
-its debug conditional; function bodies and debug allocation macros are unchanged.
-Warnings-as-errors and all diagnostic features stay enabled. Image and seven
-matched modules then link with zero warnings, within the original deadline.
-An optional KASAN function-graph rerun times out after a complete passing primary
-suite; that run stays incomplete. A primary-only loader initially has an unused
-tracing helper rejected by -Werror; removing only that unused helper permits
-the clean run. No timeout or test assertion is relaxed. The traced diagnostic
-remains unqualified; KASAN fault injection, lock torture, multicore stress and
-real GPU completion/interruption/lifetime integration remain unrun.
-
-The exact 37 config differences retain ARM64, 16-KiB pages, HZ250, PREEMPT=y,
-compatibility vDSO and FRAME_WARN=2048. Across preparation, failed/retried builds,
-guest attempts and read-only recovery inventory, 3930 samples have minimum
-6,934 MiB above the unchanged 3,072-MiB floor. No host package, boot file,
-loaded module or service changes. Complete stock module manifests are hashed;
-backup/media readback and an actual stock recovery boot remain unverified.
-The [physical qualification plan](../image/README.md#rollback-plan-distinguish-running-from-next-boot)
-requires a matched stock 6.18.50 recovery boot on independent media before any
-separately authorized production trial. Boot-selected 6.18.60 is not that recovery.
-Original Studio/software-renderer failures, 97 image outliers, hosted Qt isolation
-and Release/image acceptance remain open. PR #10 stays draft. Next: verify that
-stock recovery route physically. Receipts: `build/development-2026-11-16/session-11/`.
+The Q Pi kernel WAIT_BO backport (`image/pi/kernel-wait-bo/`) and its
+16 November preparation, dependency, regression and KASAN/lockdep results are
+set aside with Q Pi; that text is in this guide at the tag `parked/2026-12-18`.
 
 ## 7. Tooling reference
 
@@ -741,14 +498,12 @@ stock recovery route physically. Receipts: `build/development-2026-11-16/session
 | `tools/ci/install_qt.py` | Unattended commercial Qt install for CI |
 | `tools/github/bootstrap.py` | Apply labels, milestones, repository settings and optional ruleset; `--actions-only` applies and reads back the reviewed Actions policy ([CI.md](CI.md#repository-settings-and-recovery)) |
 | `tools/github/check_actions_policy.py` | Offline check of reviewed action pins, token permissions, checkout credentials and privileged events |
-| `tools/dev/products.ps1` | Build and test QQ, ARQADE and QOR Media with their own scripts |
-| `tools/dev/products.sh` | Build and test QQ, ARQADE and QOR Media on Linux, on a display nobody sees and, under WSL, fenced from the GPU ([BUILDING.md](BUILDING.md#on-linux)) |
-| `tools/dev/products-display.qml` | That display: a compositor on Qt's offscreen platform, for the products' suites |
-| `tools/dev/secret-service.py` | That run's keyring: an in-memory Secret Service on the run's own session bus ([QOR-0011](decisions/QOR-0011-the-creators-provider-key-in-the-secret-service.md)) |
 | `tools/dev/prism-products.py` | Prism hosting stand-ins for ARQADE, QOR Media, QQ Studio and the QQ Player, offscreen and in software (`prism_products`) |
-| `tools/upstream/demiurge.sh` | Pull ARQADE's fixtures and the one look from demiurge-chain, check ARQADE's rules match it, write patches for upstream |
+| `tools/upstream/demiurge.sh` | Copy the one look from demiurge-chain, report the core's pin, write patches for upstream |
 | `tools/ci/runners.ps1` | Historical runner registration/start helper; do not run while the isolation pause is in force ([CI.md](CI.md#what-ci-trusts)) |
-| `tools/image/pi_preflight.py` | Read-only bootstrap, Qt-kit and image-input rejection gates; a pass is not native build acceptance |
-| `tools/image/pi_payload.py` | Bounded static target inventory/hash/ELF audit; no target execution or complete loader/ABI proof |
-| `tools/image/pi_headless.py` | Public receipt validation and offline Windows SSH plans; no provisioned hook or authenticated access |
 | `qorctl` | Drive services from the command line ([SERVICES.md](SERVICES.md#qorctl)) |
+
+The products' scripts (`tools/dev/products.ps1`, `products.sh`,
+`products-display.qml`, `secret-service.py`), the SDK's `tools/dev/developer.py`
+and the Q Pi helpers (`tools/image/pi_*.py`) are set aside by QOR-0030 and kept
+at the tag `parked/2026-12-18`.

@@ -18,20 +18,21 @@ that bind everyone, people and AI assistants alike, are in
 - Visual changes to Lumen start from the tokens
   ([`kit/tokens/lumen.tokens.json`](kit/tokens/lumen.tokens.json)) and the spec
   ([`docs/design/LUMEN.md`](docs/design/LUMEN.md)).
-- QQ, ARQADE and QOR Media are developed here
-  ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md)).
-  A file of theirs from demiurge-chain that you change is marked
-  `Changed for QOR OS:`; a change to ARQADE's rules is made upstream too
-  ([`docs/UPSTREAM.md`](docs/UPSTREAM.md#changing-a-games-rules)).
+- The working tree is the operating system only. QQ, ARQADE, QOR Media,
+  Qonsole, Q Pi and the SDK are set aside at the tag `parked/2026-12-18`
+  until QOR OS boots and runs on bare metal
+  ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)). Bringing one back
+  takes a decision record of its own. A file from demiurge-chain that you
+  change (see [`LICENSES/from-demiurge-chain.txt`](LICENSES/from-demiurge-chain.txt))
+  is marked `Changed for QOR OS:`.
 - Changes to the QOR core are made in demiurge-chain, under its rules, and
   reach QOR OS when the pin moves
   ([QOR-0003](docs/decisions/QOR-0003-the-qor-core-at-a-pinned-commit.md)).
 
 ## One-time setup
 
-Use Python 3.12 or later, matching hosted CI and the offline developer discovery
-tool. [Find a subsystem and its prerequisites](sdk/README.md#offline-discovery)
-before building it.
+Use Python 3.12 or later, matching hosted CI. Check a subsystem's prerequisites
+in [`docs/BUILDING.md`](docs/BUILDING.md) before building it.
 
 ```powershell
 git clone https://github.com/QOR-MATRIX/qor-os.git
@@ -41,7 +42,6 @@ python -m venv .venv                                         # repo-local, gitig
 . .\.venv\Scripts\Activate.ps1                         # hooks use Python from this environment
 .\.venv\Scripts\pre-commit install                     # format, token and header checks on every commit
 .\tools\dev\build.ps1 -Preset ci-windows -Test   # separate folder; preserve a running windows-release shell
-.\tools\dev\products.ps1                         # build and test QQ, ARQADE and QOR Media
 ```
 
 Rust (1.91 or later, from [rustup](https://rustup.rs)) is needed for the QOR
@@ -78,10 +78,9 @@ an authorised setup, not permission to change this machine or enable paused CI.
 3. **Keep changes reviewable.** One concern per pull request; split large work.
 4. **Open a pull request** using the template. Visual changes need before and
    after screenshots from `tools/screenshots/capture.ps1`.
-5. **Merge ordinary changes** by squash or rebase. Use a merge commit when a
-   reviewed upstream import must preserve `git subtree` ancestry
-   ([UPSTREAM.md](docs/UPSTREAM.md#pulling-from-upstream)). A pushed checkpoint is
-   not a merged change, a passing build or a release. Confirm the remote revision
+5. **Merge ordinary changes** by squash or rebase. Nothing is carried from
+   upstream by `git subtree` any longer ([UPSTREAM.md](docs/UPSTREAM.md)).
+   A pushed checkpoint is not a merged change, a passing build or a release. Confirm the remote revision
    after pushing and report any remaining work.
 
 ## Definition of done
@@ -91,7 +90,6 @@ an authorised setup, not permission to change this machine or enable paused CI.
 - [ ] `python tools/ci/check_hardening.py build/ci-windows` passes (use the matching build folder on Linux)
 - [ ] `cmake --build --preset ci-windows --target all_qmllint` reports zero warnings
 - [ ] `pre-commit run --all-files` is clean (clang-format, generated tokens, SPDX headers)
-- [ ] Changes that touch QQ, ARQADE or QOR Media pass `tools/dev/products.ps1`
 - [ ] New behaviour has tests: C++ in `tests/`, QML logic in Qt Quick Test, Python tools with `unittest`
 - [ ] Changes that parse outside input include hostile-input tests and the applicable `linux-asan` run
 - [ ] Shell and Kit changes keep `qor-shell --benchmark 8` p95 at or below the documented baseline

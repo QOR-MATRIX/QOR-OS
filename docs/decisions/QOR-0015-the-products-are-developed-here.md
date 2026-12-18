@@ -3,7 +3,8 @@
 - **Status:** Accepted; decision 2's point on `docs/design/tokens.json` amended by
   [QOR-0016](QOR-0016-the-products-wear-lumen.md); the five shared rule modules
   of decisions 2 and 3 joined by every new game's rules, Node test and fixture
-  by [QOR-0017](QOR-0017-arqades-new-games.md)
+  by [QOR-0017](QOR-0017-arqades-new-games.md); the products, with decision 2's shared rules and
+  fixtures, set aside from 18 December 2026 by [QOR-0030](QOR-0030-bare-metal-first.md)
 - **Date:** 2026-10-29
 - **Deciders:** the owner, who chose the assistant's recommended answer to each
   of three questions

@@ -53,15 +53,9 @@ jobs:
       - name: No secret in the tracked files
         run: python tools/ci/check_secrets.py
 
-      # The rules of QOR OS's own ARQADE games, which ARQADE's server will replay (QOR-0017). The runner's Node.
-      - name: ARQADE's own games' rules (Node)
-        run: node --test products/arqade/tests/*.test.mjs
-
-      # The products from demiurge-chain keep their own form (QOR-0015, docs/UPSTREAM.md).
       - name: clang-format (pinned in requirements-dev.txt)
         run: |
-          git ls-files '*.cpp' '*.h' ':!:platform/common/lumentokens.h' ':!:sdk/**' \
-            ':!:products/**' ':!:tools/qor-media/**' \
+          git ls-files '*.cpp' '*.h' ':!:platform/common/lumentokens.h' \
             | xargs clang-format --dry-run --Werror
 
       - name: JSON is valid

@@ -13,7 +13,6 @@ installation, repository-administration or device commands. Follow
 | `dev/Enter-QorShell.ps1` | Loads MSVC, Qt, CMake and Ninja into the current PowerShell |
 | `dev/build.ps1` | Configure, build, optionally test or build a target with a preset |
 | `dev/run.ps1` | Runs `qor-shell` with arguments |
-| `dev/developer.py` | Offline `list`, `show` and `check` for reviewed developer entry points; versioned JSON for agents, with no execution or network access ([usage and boundaries](../sdk/README.md#offline-discovery)) |
 | `dev/prism-gate.sh`, `dev/prism_benchmark.py` | Existing display diagnostic and its bounded benchmark-report validator; [scope and evidence requirements](../docs/PERFORMANCE.md#how-to-measure), not hardware/release acceptance by themselves |
 | `dev/heavy.py` | Native Linux per-account job coordination and existing RAM guard; [scope, qualification and incomplete-run recovery](../image/README.md#native-linux-heavy-job-coordination). Original Windows/WSL coordinator unchanged |
 | `ci/check_headers.py` | Verifies SPDX headers |
@@ -21,8 +20,11 @@ installation, repository-administration or device commands. Follow
 | `ci/install_qt.py` | Unattended commercial Qt install for CI |
 | `github/bootstrap.py` | Applies repository settings, labels and milestones; optional ruleset failures exit nonzero. `--actions-only` applies and reads back only the reviewed Actions policy ([CI.md](../docs/CI.md#repository-settings-and-recovery)) |
 | `github/check_actions_policy.py` | Offline workflow/policy check for reviewed action pins, token permissions, checkout credentials and privileged events |
-| `image/pi_preflight.py` | Read-only host/Qt/resource qualification probes; [scope and commands](../image/README.md#q-pi-development-edition) |
-| `image/pi_elf.py`, `image/pi_payload.py` | Bounded ARM64 ELF, explicit payload manifest and GNU version-label checks; no target execution, symbol binding or full ABI qualification |
-| `image/pi_headless.py` | Public host-identity receipts and offline Windows SSH argument plans; no connection or provisioning |
 | `image/vm_resources.py` | Existing memory floor and selected scratch-capacity checks; no resource-setting or service changes |
 | `image/` | Confined private VM/image tooling; use only the [documented gates](../image/README.md#private-disposable-vm-lab) |
+
+The SDK's developer catalogue (`dev/developer.py`), the products' development
+scripts (`dev/products.*` and their helpers) and the Q Pi helpers
+(`image/pi_*.py`) are set aside by
+[QOR-0030](../docs/decisions/QOR-0030-bare-metal-first.md); they are kept whole
+at the tag `parked/2026-12-18`.

@@ -23,14 +23,10 @@ ALL_PASSED = {
     "LINUX_RUNNER": "self-hosted kit",
     "WINDOWS_JOB": "success",
     "WINDOWS_GPU": "success",
-    "WINDOWS_PRODUCTS": "success",
-    "WINDOWS_PRODUCTS_CHANGED": "true",
     "LINUX_JOB": "success",
     "LINUX_GPU": "success",
     "LINUX_PRISM": "success",
-    "LINUX_PRODUCTS": "success",
-    "LINUX_PRODUCTS_CHANGED": "true",
-    "LINUX_PRODUCTS_GPU": "success",
+    "LINUX_PRISM_METAL": "success",
     "IS_RELEASE": "false",
 }
 OUTCOMES = [item.outcome for item in release_readiness.REQUIRED]
@@ -93,94 +89,42 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertIn("| Windows: build, mitigations, qmllint, tests | FAILED |", text(env))
         self.assertIn("| Linux: build, mitigations, qmllint, tests, sanitizers | not run |", text(env))
 
-    def test_products_unchanged_stand_down_only_outside_a_release(self):
-        for side in ("WINDOWS", "LINUX"):
-            unchanged = {**ALL_PASSED, f"{side}_PRODUCTS": "skipped", f"{side}_PRODUCTS_CHANGED": "false"}
-            with self.subTest(side=side):
-                self.assertTrue(ready(unchanged))
-                self.assertIn("not run: unchanged by this commit", text(unchanged))
-                self.assertFalse(ready({**unchanged, "IS_RELEASE": "true"}))
+    def test_nothing_stands_down_outside_a_release(self):
+        # The products' suites could once stand down when unchanged; nothing may now (QOR-0030).
+        for outcome in OUTCOMES:
+            with self.subTest(outcome=outcome):
+                self.assertFalse(ready({**ALL_PASSED, outcome: "skipped", "IS_RELEASE": "false"}))
+                self.assertNotIn("unchanged by this commit", text({**ALL_PASSED, outcome: "skipped"}))
 
-    def test_an_allowed_product_skip_does_not_claim_release_readiness(self):
-        for sides in (("WINDOWS",), ("LINUX",), ("WINDOWS", "LINUX")):
-            env = dict(ALL_PASSED)
-            for side in sides:
-                env.update({f"{side}_PRODUCTS": "skipped", f"{side}_PRODUCTS_CHANGED": "false"})
-            with self.subTest(sides=sides):
-                # The existing non-release exemption still accepts the check; an unrun suite proves no release.
-                self.assertEqual(run_main(env), 0)
-                self.assertIn("**Non-release checks passed.**", text(env))
-                self.assertIn("**Not ready for a release.**", text(env))
-                self.assertNotIn("**Ready.**", text(env))
+    def test_prism_on_bare_metal_on_a_graphics_card_is_required(self):
+        # What a window or software eases is a pass of nothing it leaves out: a release needs Prism driving the displays.
+        without = dict(ALL_PASSED)
+        del without["LINUX_PRISM_METAL"]
+        self.assertFalse(ready(without))
+        self.assertIn("| Linux: Prism on bare metal on a graphics card, unrelaxed | not run |", text(without))
 
-    def test_the_command_and_summary_distinguish_an_allowed_skip_from_release_proof(self):
+    def test_the_command_and_summary_say_ready_only_when_all_passed(self):
         # Synthetic statuses, private output and an explicit child environment: no actual runner or account is queried.
-        env = {**ALL_PASSED, "WINDOWS_PRODUCTS": "skipped", "WINDOWS_PRODUCTS_CHANGED": "false"}
+        env = dict(ALL_PASSED)
         if os.name == "nt":
             env["SystemRoot"] = os.environ["SystemRoot"]
         with tempfile.TemporaryDirectory() as folder:
             summary = pathlib.Path(folder) / "summary.md"
             env["GITHUB_STEP_SUMMARY"] = str(summary)
             command = [sys.executable, "-I", str(REPOSITORY / "tools" / "ci" / "release_readiness.py")]
-            for release, expected_status in (("false", 0), ("true", 1)):
-                with self.subTest(release=release):
+            for case, expected_status in ((env, 0), ({**env, "LINUX_PRISM_METAL": "skipped"}, 1)):
+                with self.subTest(expected_status=expected_status):
                     summary.write_text("", encoding="utf-8")
-                    done = subprocess.run(command, env={**env, "IS_RELEASE": release}, capture_output=True, text=True,
-                                          timeout=30, check=False)
+                    done = subprocess.run(command, env=case, capture_output=True, text=True, timeout=30, check=False)
                     self.assertEqual(done.returncode, expected_status)
                     saved = summary.read_text(encoding="utf-8")
                     self.assertIn(saved, done.stdout)
-                    self.assertIn("**Not ready for a release.**", saved)
-                    self.assertNotIn("**Ready.**", saved)
-                    if release == "false":
-                        self.assertIn("**Non-release checks passed.**", saved)
+                    if expected_status == 0:
+                        self.assertIn("**Ready.**", saved)
                         self.assertNotIn("::error", done.stdout)
                     else:
-                        self.assertNotIn("Non-release checks passed", saved)
+                        self.assertIn("**Not ready for a release.**", saved)
                         self.assertIn("::error title=Not ready for a release::", done.stdout)
-
-    def test_unchanged_products_stand_down_only_when_skipped(self):
-        # An unchanged product's step that ran and failed, or was cancelled, is not excused by being unchanged.
-        for side in ("WINDOWS", "LINUX"):
-            for outcome in ("failure", "cancelled", "", "neutral"):
-                with self.subTest(side=side, outcome=outcome):
-                    self.assertFalse(ready({**ALL_PASSED, f"{side}_PRODUCTS": outcome, f"{side}_PRODUCTS_CHANGED": "false"}))
-
-    def test_unchanged_products_stand_down_only_when_said_not_to_be_a_release(self):
-        # Whether this is a release must be said, as false: a missing or malformed word is taken as a release.
-        for side in ("WINDOWS", "LINUX"):
-            unchanged = {**ALL_PASSED, f"{side}_PRODUCTS": "skipped", f"{side}_PRODUCTS_CHANGED": "false"}
-            for word in ("", "True", "FALSE", "0", None):
-                with self.subTest(side=side, word=word):
-                    env = dict(unchanged)
-                    if word is None:
-                        del env["IS_RELEASE"]
-                    else:
-                        env["IS_RELEASE"] = word
-                    self.assertFalse(ready(env))
-
-    def test_products_that_changed_and_did_not_run_are_not_ready(self):
-        for side in ("WINDOWS", "LINUX"):
-            for changed in ("true", "", "FALSE"):
-                with self.subTest(side=side, changed=changed):
-                    self.assertFalse(ready({**ALL_PASSED, f"{side}_PRODUCTS": "skipped", f"{side}_PRODUCTS_CHANGED": changed}))
-
-    def test_only_the_products_may_stand_down(self):
-        # A step with no word on change cannot be excused by another's.
-        for outcome in ("WINDOWS_JOB", "WINDOWS_GPU", "LINUX_JOB", "LINUX_GPU", "LINUX_PRISM"):
-            with self.subTest(outcome=outcome):
-                self.assertFalse(ready({**ALL_PASSED, outcome: "skipped", "WINDOWS_PRODUCTS_CHANGED": "false", "LINUX_PRODUCTS_CHANGED": "false"}))
-
-    def test_the_products_unrelaxed_on_a_graphics_card_are_required(self):
-        # What software eases is a pass of nothing it leaves out: a release needs the same suites run on a graphics card.
-        without = dict(ALL_PASSED)
-        del without["LINUX_PRODUCTS_GPU"]
-        self.assertFalse(ready(without))
-        self.assertIn("| Linux: the products on a graphics card, unrelaxed | not run |", text(without))
-        # Unchanged products excuse the software run outside a release, and never this one.
-        unchanged = {**without, "LINUX_PRODUCTS": "skipped", "LINUX_PRODUCTS_CHANGED": "false", "WINDOWS_PRODUCTS_CHANGED": "false"}
-        self.assertFalse(ready(unchanged))
-        self.assertFalse(ready({**ALL_PASSED, "LINUX_PRODUCTS_GPU": "skipped", "LINUX_PRODUCTS_CHANGED": "false"}))
 
     def test_the_summary_is_written_and_failure_is_reported(self):
         import tempfile

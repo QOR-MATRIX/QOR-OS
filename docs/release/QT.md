@@ -67,6 +67,14 @@ letter (7 and 8).
 | Planned: Qt Application Manager (Phase 3; the SDK template's `info.yaml`), Qt Interface Framework (being evaluated) | GPLv3 or commercial (Application Manager) | Commercially, Exhibit 1 lists both **only for DCE** |
 | Planned: Qt Wayland client plugin, Virtual Keyboard, Lottie, Quick Timeline, Network Authorization, gRPC, HTTP Server, Canvas Painter | Mixed | Phases 1 to 4 |
 
+*Note of 18 December 2026:* [QOR-0030](../decisions/QOR-0030-bare-metal-first.md)
+set aside QQ, ARQADE, QOR Media and the SDK; they are not in the working tree and
+are kept whole at the tag `parked/2026-12-18`. The table's rows for them, and the
+letter below, describe them as they stood on 27 October. They are left as written
+because each is to return as an application on the operating system, and
+Demiurge's launcher already distributes QOR Media and ARQADE. This note changes
+nothing about the licence held or the questions to Qt.
+
 **Qt in Demiurge's products, from the same owner** (upstream, public):
 
 - **The Windows launcher** bundles QOR Media in every pre-release from
@@ -587,6 +595,6 @@ Kind regards,
 | Module licence statements (Qt 6.12.0) | doc.qt.io pages for Wayland Compositor, Quick 3D, Quick 3D Physics, Graphs, Spatial Audio, Shader Tools, Remote Objects, Multimedia, Image Formats |
 | Qt PDF (development snapshot docs) | <https://doc-snapshots.qt.io/qtpdf/qtpdf-index.html> |
 | Qt Application Manager 6.11 | <https://doc.qt.io/QtApplicationManager-6.11/index.html> |
-| QOR OS's module map and records | [QT-MODULES.md](../QT-MODULES.md), [QTOS-0004](../decisions/qtos/QTOS-0004-commercial-qt-and-proprietary-repository.md), [QOR-0004](../decisions/QOR-0004-the-base-image-is-fedora-atomic.md), [QOR-0008](../decisions/QOR-0008-before-a-public-release.md), [VISION.md](../../VISION.md) §14, [image/README.md](../../image/README.md), [sdk/README.md](../../sdk/README.md), [STORE.md](../STORE.md) |
+| QOR OS's module map and records | [QT-MODULES.md](../QT-MODULES.md), [QTOS-0004](../decisions/qtos/QTOS-0004-commercial-qt-and-proprietary-repository.md), [QOR-0004](../decisions/QOR-0004-the-base-image-is-fedora-atomic.md), [QOR-0008](../decisions/QOR-0008-before-a-public-release.md), [VISION.md](../../VISION.md) §14, [image/README.md](../../image/README.md), `sdk/README.md` (at the tag `parked/2026-12-18`), [STORE.md](../STORE.md) |
 | Demiurge (origin/main `e99c7ce`, read only) | `docs/decisions/ADR-083-qq-on-qt.md`; `docs/decisions/ADR-104-the-launcher-on-android-on-qt.md`; `docs/SYSTEMS.md`; `tools/qor-launcher/shell/CMakeLists.txt`; `tools/qor-launcher/src-tauri/tauri.bundle.conf.json`; `tools/qor-launcher/scripts/stage-arqade.mjs`; `tools/qor-media/build.ps1`; `products/arqade/qt/build.ps1`; the same files at each `launcher-v0.1.*` tag |
 | Public launcher releases | `gh release list -R QOR-MATRIX/demiurge-chain`, 27 October 2026 |

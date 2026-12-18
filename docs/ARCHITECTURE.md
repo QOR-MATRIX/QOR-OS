@@ -12,52 +12,21 @@ with Node 24 by the existing Astra Matrix / qor Vercel project from QOR OS `main
 is public output. Device binaries, repository files and dependency directories
 are excluded. The network and pinned core stay upstream; see [HOSTING.md](HOSTING.md).
 
-**Standalone Qonsole source UI.** `apps/qonsole/Main.qml` opens an original Qt
-Quick-only Window using `Launcher.qml`, with a local sample and discrete input
-actions. `apps/qonsole/main.cpp` now supplies a dedicated C++/Qt host via the
-independent CMake subproject, embedding the original QML module as resources.
-Its local verification build uses installed Qt DLLs, with no deployment rule.
-It imports no QOR services, core or simulated shell. The Windows host source
-adds foreground-only Raw Input for original DS4 USB-shaped reports, reusing the
-project's PlayStation parser and dispatching semantic actions without HID output
-or controller/keyboard emulation. Its isolated fixtures pass, and a separate
-normal Release candidate builds and passes the public Windows keyboard/focus
-flow. Default-off registration diagnostics now observe the process's own gamepad
-usage/window and active-gate states. Reported flags 0 differ from requested
-DEVNOTIFY 8192, so exact-flag matching stays false. Notification semantics,
-actual controller delivery and physical retest remain unverified. The owner's Cross failure in the
-preserved old EXE remains open. Keyboard/visible evidence stays separate from
-controller, full lifecycle, clean-PC and console acceptance.
-This small source entry point complements the premium C++/Qt stack. Shared
-services/apps/data/interfaces and parity across editions remain the goal; the
-[canonical capability matrix](ROADMAP.md#alongside-the-phases--qonsole-device-edition)
-owns readiness. Demiurge/QOR ID/Auth integration code is on hold; its current
-ownership and core pin are unchanged.
-
-**Q Pi development edition — execution on hold.** [QOR-0025](decisions/QOR-0025-q-pi-development-edition.md)
-scopes a Pi 5 ARM64 exception: a maintained Raspberry Pi OS desktop and real base
-login host native QOR application processes. It supplies no Prism authentication,
-simulator or simulated device services. Existing embedded shell applications are
-not automatically standalone apps; QQ still imports Quick 3D even for 2D content.
-Recorded native ARM64 application builds and selected software suites passed; no Pi image
-or physical-device acceptance is established. The Fedora full-device recipe and its
-authentication guard are unchanged. See [the preparation and first-boot plan](../image/README.md#q-pi-development-edition).
-
-QQ's `q-pi-release` and `q-pi-asan` presets are native ARM64 build entry points,
-not build results. Their early host/Qt checks and the static payload audit reject
-known unsuitable inputs without proving entitlement, complete dependency ABI or
-hardware behavior. The public host-receipt helper prepares a headless trust path;
-its first-boot hook, stable-key reboot, shutdown and access gate are not integrated.
-See the [native build procedure](../image/README.md#native-qor-application-build)
-and [headless design](../image/README.md#q-pi-first-boot-and-bluetooth-bootstrap).
+**What the working tree holds.** Since 18 December 2026 the tree is the operating
+system only ([QOR-0030](decisions/QOR-0030-bare-metal-first.md)): Prism, Lumen and
+QOR Kit, the platform plugins, the service contracts and simulator, input, audio,
+the Store's engine, the first-party system apps, setup and the installer, the image
+recipe and the QOR core's link. QQ, ARQADE and QOR Media, the Qonsole launcher, the
+Q Pi edition ([QOR-0025](decisions/QOR-0025-q-pi-development-edition.md)) and the
+SDK are set aside, kept whole at the tag `parked/2026-12-18` (branch
+`parked/full-tree-2026-12-18`); this document describes them as they were only where
+the operating system still meets them. A part comes back by a later record that
+restores its paths from the tag and puts back its build, CI, tests and documents.
 
 ## 1. Layers
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────┐
-│ Products       QQ (Studio, Player, runtime) · ARQADE · QOR Media      │  from demiurge-
-│                each its own process and CMake project                 │  chain
-├───────────────────────────────────────────────────────────────────────┤
 │ Apps           QOR.Apps        Files · Music · Notes · Terminal · …  │
 │ Shell          QOR.Shell       Desktop · Rail · Shelf · Beam · …     │
 │ Platform API   QOR.Services    typed replicas + Intents              │
@@ -72,10 +41,11 @@ and [headless design](../image/README.md#q-pi-first-boot-and-bluetooth-bootstrap
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-The products are separate programs today. Prism hosts them as Wayland clients,
-passes Lumen colors to them, and QQ's runtime uses QOR.Input's controller backends.
-Native hardware acceptance remains open in [ROADMAP.md](ROADMAP.md). The QOR core
-is linked into a test today. Phase 2 makes it the vault service, a process of its own.
+The products were separate programs, each its own process and CMake project;
+Prism hosts such programs as Wayland clients and passes Lumen colors to them
+([§11](#11-prisms-product-host)). Native hardware acceptance remains open in
+[ROADMAP.md](ROADMAP.md). The QOR core is linked into a test today. Phase 2 makes
+it the vault service, a process of its own.
 
 **Startup identity.** The shared Desktop/DisplayDesktop path uses Kit's finite
 `StartupSplash` over the existing lock/session surfaces. It releases on the first
@@ -146,7 +116,7 @@ are the `qor-*d` daemons. The host program decides which sources it connects to.
 |--------|------|------------|--------|---------|
 | `qor_kit` | static lib + QML plugin | `QOR.Kit` | `kit/` | Tokens, Theme, Motion, Materials, Spring, Oklch, SceneRect, FrameStats, Surface, Glass, Backdrop, RoundMask, Wallpaper, Icon, AppIcon, Artwork, QorMark, Spectrum, Sounds, building blocks |
 | `qor_lumen_style` | static lib + QML plugin | `Lumen` | `kit/style/` | Qt Quick Controls 2 style (24 controls, Basic fallback) |
-| `qor_gamepads` | static lib | — | `input/gamepads/` | Game controllers: XInput, HID and evdev backends and `GamepadManager`, with Qt Core and Gui only, so QQ links it too ([CONTROLLERS.md](CONTROLLERS.md#games)) |
+| `qor_gamepads` | static lib | — | `input/gamepads/` | Game controllers: XInput, HID and evdev backends and `GamepadManager`, with Qt Core and Gui only, so a game runtime can link it too ([CONTROLLERS.md](CONTROLLERS.md#games)) |
 | `qor_input` | static lib + QML plugin | `QOR.Input` | `input/` | The controllers (`qor_gamepads`) for QML: `Gamepads`, `ControllerNavigator`, `ControllerGlyph` ([CONTROLLERS.md](CONTROLLERS.md)) |
 | `qor_audio` | static lib | — | `audio/` | The audio engine: real-time output, QOR Sessions synth, file decoding, EQ, limiter, analysis ([AUDIO.md](AUDIO.md)) |
 | `qor_services` | static lib + QML plugin | `QOR.Services` | `services/` | `Services` singleton (replicas), `Intents`, `Reactive`, QML type info for replicas |
@@ -167,10 +137,9 @@ are the `qor-*d` daemons. The host program decides which sources it connects to.
 | `qor_core` (`qor::core`) | static lib (Rust) + header | — | `core/` | The QOR core from demiurge-chain at `QOR_CORE_COMMIT`, built by Corrosion; `qor_core.h` is its C bridge ([§10](#10-the-qor-core)) |
 | `tst_*` | tests | — | `tests/` | See [§9](#9-testing) |
 
-The products are not targets of this build. Each is its own CMake project,
-built through `tools/dev/products.ps1` on Windows or the isolated
-`tools/dev/products.sh` harness on Linux
-([§11](#11-the-products)).
+No product is a target of this build. The products were each their own CMake
+project, and are set aside with their build scripts
+([QOR-0030](decisions/QOR-0030-bare-metal-first.md)).
 
 The root build's QML modules are static libraries linked into the executables
 with their plugins. Qt's CMake integration compiles their QML; the observed
@@ -327,7 +296,7 @@ and `adopt()` wraps each xdg-toplevel in the same `AppWindow`.
   says. Its window keeps the product's id and name from Prism's record. A
   product Prism places opens at the frame `planClient()` planned, the plan
   Prism sent the product when asking it to show. A product Prism only starts
-  opens at its own size, like any other client ([§11](#hosted-by-prism)).
+  opens at its own size, like any other client ([§11](#11-prisms-product-host)).
 
 ## 8. Hosts
 
@@ -346,8 +315,8 @@ and `adopt()` wraps each xdg-toplevel in the same `AppWindow`.
 window hosts the same `Desktop`. It plugs a `ShellSurfaceItem` delegate into
 the window layer and implements xdg-shell, xdg-decoration (server-side),
 text-input and Qt's text-input-method. It drives one output per display
-(`--outputs N` nested; every screen under eglfs). It hosts the products,
-starting them as Wayland clients of its own ([§11](#hosted-by-prism)). It runs
+(`--outputs N` nested; every screen under eglfs). It can host the products,
+starting them as Wayland clients of its own ([§11](#11-prisms-product-host)). It runs
 nested today. Prism's
 own KMS backend is Phase 3
 ([QOR-0005](decisions/QOR-0005-every-display-at-its-own-refresh.md),
@@ -397,7 +366,7 @@ See [the current Phase 1 work](ROADMAP.md#phase-1--one-stack).
 | `tst_storefronts_qml` | Qt Quick Test | the Store's real pages over a catalogue of markup: each store's list, search, featured row and counts hold nothing of the other's, plain text throughout, the switch in Settings |
 | `tst_store_format2` | Qt Test | catalogue format 2 and every package check from the hostile side: archive bombs, unsafe and colliding names, what a pack may hold, sequence and expiry, drafts, the two storefronts' views, creator features, dependencies |
 | `tst_qorcore` | Qt Test | the QOR core through its C bridge: version, units, exact amounts, refusals ([§10](#10-the-qor-core)) |
-| `tst_producthost` | Qt Test | Prism's side of the host protocol: the handshake, who may connect, the long poll, a real product process with its token on stdin only, nothing secret logged; products started with no channel, one run at a time ([§11](#hosted-by-prism)) |
+| `tst_producthost` | Qt Test | Prism's side of the host protocol: the handshake, who may connect, the long poll, a real product process with its token on stdin only, nothing secret logged; products started with no channel, one run at a time ([§11](#11-prisms-product-host)) |
 | `store_widgets_qmllint` | qmllint | the Store's widgets against the built modules |
 | `tst_shell` | Qt Quick Test | Beam fuzzy ranking, calculator (including injection rejection), section grouping |
 | `tst_kit_qml` | Qt Quick Test (GPU) | tokens, theme roles, typography, springs in QML, Oklch singleton |
@@ -411,7 +380,8 @@ See [the current Phase 1 work](ROADMAP.md#phase-1--one-stack).
 `all_qmllint` must report zero warnings. Build's baseline CTest steps exclude
 the `gpu` label; separate GPU steps require their workflow opt-in. Qt CI jobs
 remain paused pending isolation, so registered suites are not current CI passes
-([CI.md](CI.md#what-ci-trusts)). The products' suites are listed in [§11](#11-the-products).
+([CI.md](CI.md#what-ci-trusts)). The set-aside products' suites are at the tag
+`parked/2026-12-18` with them.
 
 ## 10. The QOR core
 
@@ -439,56 +409,23 @@ QOR OS never copies it
   Phase 2 needs them.
 - `QOR_BUILD_CORE` is on where `cargo` is found, and the CI presets require it.
 
-## 11. The products
+## 11. Prism's product host
 
-QQ, ARQADE and QOR Media came from demiurge-chain with their history, at the
-paths they had there, and are developed here since
-[QOR-0015](decisions/QOR-0015-the-products-are-developed-here.md)
-([UPSTREAM.md](UPSTREAM.md)). ARQADE's rules and recorded runs stay shared
-with demiurge-chain, where ARQADE's server judges runs by them. Each product
-is its own CMake project. `tools/dev/products.ps1` calls its Windows `build.ps1`;
-`tools/dev/products.sh` configures and tests it in the isolated Linux harness.
+QQ, ARQADE and QOR Media came from demiurge-chain and were developed here under
+[QOR-0015](decisions/QOR-0015-the-products-are-developed-here.md) until
+[QOR-0030](decisions/QOR-0030-bare-metal-first.md) set them aside on 18 December
+2026. Their code, builds and suites are at the tag `parked/2026-12-18`. What stays
+is Prism's side: the product host and the Library read what a product or a QQ game
+says of itself and depend on no product's code. Prism's suites test them with
+stand-ins (`prism-test-*`).
 
-QQ's `World` selects packaged, precomputed lighting when all four sky colours
-match either palette authored in its bundled scenes. The default also serves
-Orb Run; the other serves Ember Climb. Selection is by colours, so any world
-using those values shares the same path. Other colours retain procedural sky
-generation and batched edits, and explicit sky images retain precedence.
-Exposure, rotation, skybox blur and rendering quality are unchanged. The KTX
-textures are embedded in QQ's shared runtime; their source EXR images and
-generation hashes are kept in `products/qq/runtime/skies/`. They are generated
-explicitly under the existing native resource/isolation procedure, not rendered
-as an implicit part of a host build. See [QQ's build notes](../products/qq/README.md#build-test-deploy).
-
-| Product | Path | Targets | Suites |
-|---------|------|---------|--------|
-| **QQ** | `products/qq/` | `qqruntime` (QML module `QQ`), `qq-studio` (`QQ.Studio`), `qq-player` (`QQ.Player`), `qq-mcp`, `qqagent` | `tst_world`, `tst_scene`, `tst_studio`, `tst_play`, `tst_player`, `tst_storegame`, `tst_agent`, `tst_lockdown`, `tst_publish`, `tst_workspace`, `tst_gamebuild`, `tst_assetlibrary`; Linux also `tst_playerwall` and, with Python, `first_journey` |
-| **ARQADE** | `products/arqade/qt/` (+ `games/`, `tests/fixtures/`) | `arqade` (QML module `ARQADE`), built on QQ's runtime from `../../qq/runtime` | `tst_arqadelink`, `tst_arqadeserver`, `tst_interface`, `tst_games` |
-| **QOR Media** | `tools/qor-media/` | `qor-media` (QML module `QOR.Media`), with PDFium | `tst_medialink`, `tst_files`, `tst_textfile`, `tst_playback`, `tst_look`, `tst_reader`, `tst_pdfpages`, `tst_pdfmarks`, `tst_pdfforms` |
-
-Their visual suites render real windows and drive them with synthetic input. The
-Linux harness provides a hidden display and private session/keyring; WSL is GPU-fenced
-by default. Software rendering is not native GPU evidence. The
-look tests read `docs/design/tokens.json`, Demiurge's one look. They build on
-Windows with their own scripts and on Linux with `tools/dev/products.sh`
-([BUILDING.md](BUILDING.md#on-linux)). Prism hosts all of them
-([below](#hosted-by-prism)); Lumen color propagation and QQ's QOR.Input integration
-are already present. Remaining platform and hardware work is in the roadmap.
-
-Current platform seams:
-
-| Seam | Today | On QOR OS |
-|------|-------|-----------|
-| Placement | The launcher's `place` command parents the product's window into its own by native handle (`Dock`, `products/arqade/qt/src/dock.cpp`, `tools/qor-media/src/dock.cpp`), which Wayland cannot do | On Wayland the product's window stays a toplevel and Prism places it, speaking the launcher's side of the host protocol ([QOR-0010](decisions/QOR-0010-on-wayland-prism-places-the-products-windows.md), [below](#hosted-by-prism)); `Dock` stays for Windows |
-| Controllers | QOR.Input's XInput/HID backends feed QQ's `Input` (`products/qq/runtime/input.cpp`) on Windows | QOR.Input's Linux backend feeds the same gamepad state; real-controller acceptance remains separate ([CONTROLLERS.md](CONTROLLERS.md#games)) |
-| The agent's key | Windows Credential Manager (`products/qq/agent/keychain.cpp`) | The Secret Service, over Qt D-Bus, in the same file: the creator's own provider key, not a QOR key ([QOR-0011](decisions/QOR-0011-the-creators-provider-key-in-the-secret-service.md)). The image must ship a provider (Phase 3) |
-| GPU choice | DXGI's high-performance adapter (`products/qq/runtime/gpu.cpp`, ARQADE's `main.cpp`) | Mesa and Prism's own outputs; nothing to do in the products |
-
-The host protocol (ADR-046, ADR-102) is what the products already speak to a
+The host protocol (ADR-046, ADR-102) is what the products speak to a
 launcher: a `--launcher-channel` local socket, a one-time token on standard
 input, 4-byte length-prefixed JSON frames, and one long-poll request
 (`arqade.next`, `media.next`) answered with a command: `place`, `hide`,
-`theme`, `player`, `prefs`, `play`, `open` or `quit`.
+`theme`, `player`, `prefs`, `play`, `open` or `quit`. On Wayland a product's
+window stays a toplevel and Prism places it
+([QOR-0010](decisions/QOR-0010-on-wayland-prism-places-the-products-windows.md)).
 
 ### Hosted by Prism
 
@@ -562,9 +499,10 @@ for all four products.
   `platform/common/lumentokens.h` and `docs/design/tokens.md` (from
   `tools/tokens/generate_tokens.py`).
 - Every source file carries `SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary`,
-  except the files from demiurge-chain, which keep their Apache-2.0 notices.
-  The products keep their own formatting.
+  except the files from demiurge-chain, which keep their Apache-2.0 notices
+  (now only the Ember Climb sample in `tests/store/fixtures-demo/source/`,
+  listed in `LICENSES/from-demiurge-chain.txt`).
 - Naming ([QOR-0009](decisions/QOR-0009-the-name-is-qor-os.md)): C++ in namespace `qor` (`qor::sim`,
   `qor::lumen`, `qor::host`), targets `qor_*`, programs `qor-*`, logging
-  categories `qor.*`, and QML modules under `QOR.*` (beside QOR Media's
-  `QOR.Media`) except the style module `Lumen`.
+  categories `qor.*`, and QML modules under `QOR.*` (QOR Media's `QOR.Media`
+  among them, at the tag) except the style module `Lumen`.

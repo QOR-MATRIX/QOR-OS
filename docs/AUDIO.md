@@ -17,7 +17,7 @@ PipeWire; it is not implemented in this tree. In simulator builds the simulator 
 `qor::audio::Engine` and plays through the machine's own outputs.
 
 Null-output tests exercise the engine without sound hardware. They do not prove
-Pi audio, a native PipeWire service or a full device session.
+device audio hardware, a native PipeWire service or a full device session.
 
 ## The engine
 

@@ -1,6 +1,7 @@
 # QOR-0025: Q Pi starts on a supported Raspberry Pi desktop
 
-- **Status:** Accepted for local preparation; no image or hardware accepted
+- **Status:** Accepted for local preparation; no image or hardware accepted. Q Pi set aside from
+  18 December 2026 by [QOR-0030](QOR-0030-bare-metal-first.md); its files are at the tag `parked/2026-12-18`
 - **Date:** 2026-11-09
 - **Deciders:** the owner, requesting Q Pi for Raspberry Pi 5, ARM64, 8 GB RAM and 128 GB storage
 - **Relates to:** [QOR-0004](QOR-0004-the-base-image-is-fedora-atomic.md)

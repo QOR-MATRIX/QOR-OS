@@ -52,15 +52,10 @@ if(QOR_STORE_DEMONSTRATION)
     string(STRIP "${QOR_STORE_DEMONSTRATION_KEY}" QOR_STORE_DEMONSTRATION_KEY)
     set_property(SOURCE qml/storefronts.cpp APPEND PROPERTY
         COMPILE_DEFINITIONS "QOR_STORE_DEMONSTRATION_KEY=\"${QOR_STORE_DEMONSTRATION_KEY}\"")
-    # The engines this system has, for a listing's `engines` to be checked against: QQ, at the version in this tree. QQ keeps
-    # its own build, so this says which QQ this is, and not that it has been built.
-    set(QOR_STORE_QQ_PROJECT "${CMAKE_SOURCE_DIR}/products/qq/CMakeLists.txt")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QOR_STORE_QQ_PROJECT}")
-    file(STRINGS "${QOR_STORE_QQ_PROJECT}" QOR_STORE_QQ_LINE REGEX "^project\\(QQ VERSION [0-9]+\\.[0-9]+\\.[0-9]+")
-    string(REGEX MATCH "[0-9]+\\.[0-9]+\\.[0-9]+" QOR_STORE_QQ_VERSION "${QOR_STORE_QQ_LINE}")
-    if(NOT QOR_STORE_QQ_VERSION)
-        message(FATAL_ERROR "QQ's version was not found in ${QOR_STORE_QQ_PROJECT}")
-    endif()
+    # The engines this system has, for a listing's `engines` to be checked against: QQ, at the version it had when it was set
+    # aside (QOR-0030; its tree is at the tag parked/2026-12-18). This says which QQ the demonstration's listings name, and
+    # not that QQ is built or installed.
+    set(QOR_STORE_QQ_VERSION "0.1.0")
     set_property(SOURCE qml/storefronts.cpp APPEND PROPERTY
         COMPILE_DEFINITIONS "QOR_STORE_QQ_VERSION=\"${QOR_STORE_QQ_VERSION}\"")
 endif()

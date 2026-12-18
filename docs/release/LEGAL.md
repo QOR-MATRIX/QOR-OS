@@ -177,7 +177,11 @@ bear on the policy:
     OS's proprietary licence, relying on Apache-2.0 §4. Is that wording
     sound? What must a distributed build carry for them? Do ARQADE's five rule
     modules, kept identical and Apache-2.0 in both repositories, need anything
-    more?
+    more? *Note of 18 December 2026:* these products are set aside by
+    [QOR-0030](../decisions/QOR-0030-bare-metal-first.md) and kept at the tag
+    `parked/2026-12-18`; the list now names only the nine carried files of the
+    Store's Ember Climb sample, and the rule modules are no longer carried here.
+    The question returns with the products.
 
 ---
 

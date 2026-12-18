@@ -33,17 +33,22 @@
 
 ### Device editions and current execution scope
 
+> **Bare metal first** ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md), 18 December 2026). The working tree
+> holds the operating system only: Prism, Lumen and QOR Kit, the platform plugins, the service contracts and simulator,
+> input, audio, the Store's engine, the first-party system apps, setup and the installer, the image recipe and the QOR
+> core's link. QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK are set aside, kept whole at the tag
+> `parked/2026-12-18`, until QOR OS boots and runs on bare metal. They remain part of this vision; each comes back as an
+> application on the booting operating system, by a record of its own.
+
 Qonsole and QPi are device editions of one universal QOR OS, sharing services,
 apps, data and interfaces as the goal. They do not replace the premium C++/Qt
 desktop and developer ecosystem: Prism, QQ Studio/Player, ARQADE, separate Creator
-and Player stores, and media remain central. A controller-first Qonsole interface
-and device-specific packaging do not imply feature parity or a supported console
-runtime. The [roadmap's capability matrix](docs/ROADMAP.md#alongside-the-phases--qonsole-device-edition)
-separates the working Windows QML source UI from physical controller, Linux and
-PS4/PS5 evidence. Console aspirations use officially supported routes only.
+and Player stores, and media remain central to the vision. A controller-first Qonsole
+interface and device-specific packaging do not imply feature parity or a supported
+console runtime. Console aspirations use officially supported routes only.
 Demiurge/QOR ID/Auth integration remains a vision with new integration code on
-hold; QPi execution is also on hold. These are execution boundaries, not claims
-that the existing pinned code or historical evidence disappeared.
+hold. These are execution boundaries, not claims that the existing pinned code or
+historical evidence disappeared.
 
 ### Who it serves
 
@@ -60,12 +65,13 @@ that the existing pinned code or historical evidence disappeared.
 The private **Q Pi development edition** has a scoped exception for its initial
 Pi-supported base login and desktop ([QOR-0025](docs/decisions/QOR-0025-q-pi-development-edition.md)).
 It is planned to run native QOR applications on that host desktop and ship no simulator.
+Its kernel, image work and helpers are set aside with the products
+([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)); no Q Pi image or hardware
+acceptance was established before that.
 The full device architecture and its acceptance gates below remain the target.
 This is an intended architecture, not a feature-completion report: device
 authentication/services, KMS, direct scan-out and the full image remain subject
-to the roadmap's gates. Native ARM64 Prism and QQ builds have focused software
-test evidence; full application, hardware and bootable Q Pi image acceptance
-remain open in the [roadmap](docs/ROADMAP.md#q-pi-development-edition).
+to the roadmap's gates.
 
 The owner's long-term direction is **one canonical development repository**
 for QOR OS, Q Pi, Demiurge Chain, ARQADE and associated systems
@@ -307,7 +313,7 @@ where focus is.
 
 `kit/tokens/lumen.tokens.json` is generated into a `Tokens.qml` singleton, the Widgets QStyle's palette and metrics,
 and the design docs. **Demiurge's one look** (obsidian and gilt, Cinzel and Barlow; ADR-108), which QQ, ARQADE and
-QOR Media carry in `docs/design/tokens.json`, is mapped onto Lumen's roles in the same file
+QOR Media wear outside QOR OS and which is copied here as `docs/design/tokens.json`, is mapped onto Lumen's roles in the same file
 ([QOR-0016](docs/decisions/QOR-0016-the-products-wear-lumen.md)), so in QOR OS the whole system wears one look, from one
 source.
 
@@ -561,16 +567,19 @@ qor-os/
 │  ├─ host/          qor-shell: simulation host
 │  └─ compositor/    prism: the Wayland compositor (Linux)
 ├─ platform/         Lumen QStyle, qor QPA platform theme, widgets gallery
+├─ setup/            qor-setup (first-run welcome) and the guarded qor-install VM installer
 ├─ core/             the QOR core, built from demiurge-chain at a pinned commit (Rust, Corrosion)
-├─ products/
-│  ├─ qq/            QQ: runtime, Studio, Player, agent (from demiurge-chain)
-│  └─ arqade/        ARQADE's Qt app, games and fixtures (from demiurge-chain)
-├─ tools/            qorctl, generators, dev, CI and upstream scripts; qor-media/ (QOR Media)
-├─ image/            the Fedora Atomic image (Phase 3)
-├─ sdk/              app template
+├─ cmake/            compiler settings, hardening, Qt location, repc and boot-branding checks
+├─ tools/            qorctl, generators, dev, CI, image, Store and upstream scripts
+├─ image/            the Fedora Atomic image recipe, installer branding and the private VM lab (Phase 3)
+├─ site/             the QORSYNC.DEV homepage and the OS website (static, built separately)
 ├─ tests/            Qt Test, Qt Quick Test, Python
 └─ docs/             architecture, building, development, design specs, decisions
 ```
+
+The products (`products/qq/`, `products/arqade/`, `tools/qor-media/`), Qonsole (`apps/qonsole/`), Q Pi (`image/pi/`)
+and the SDK (`sdk/`) are not in the working tree; they are kept whole at the tag `parked/2026-12-18`
+([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
 
 Planned additions: `prism/backend-kms/` (Prism's KMS backend, Phase 3) and `prism/protocols/` (`qor_*` Wayland
 extensions).
@@ -580,7 +589,7 @@ extensions).
 - CMake presets + **Qt 6.12** (commercial kit); move to the next LTS when validated.
 - `qt_add_qml_module` everywhere, so QML is AOT-compiled with `qmlsc` and type-checked with `qmllint` (zero warnings).
 - **Rust** (1.91+) builds the QOR core through Corrosion.
-- The products keep their own builds (`tools/dev/products.ps1`).
+- The set-aside products kept their own builds, which return with them (QOR-0030).
 - bootc builds images; `systemd-sysext` handles fast on-device iteration.
 
 ### Testing
@@ -588,13 +597,13 @@ extensions).
 - **Qt Test / QML TestCase** for units. **Golden-image tests** for every Kit component in light, dark, high-contrast
   and RTL.
 - **End-to-end:** scripted shell runs (`shell_e2e`) and a real compositor with real clients (`prism_e2e`).
-- **QQ, ARQADE and QOR Media** keep their suites, rendering on the GPU and reading back pixels; ARQADE's games replay
-  recorded runs.
+- **QQ, ARQADE and QOR Media** keep their suites at the tag with the products; while they are set aside, Prism's product
+  host and Library are tested with stand-ins (`prism-test-*`).
 - **Fuzzing** for protocol handlers, metadata extractors and update parsing.
 
 ### Dev loop from this Windows machine
 
-1. **Simulation mode (native Windows):** the shell, apps and products run directly with Qt for Windows and the
+1. **Simulation mode (native Windows):** the shell and apps run directly with Qt for Windows and the
    simulation backends. Most design work happens here.
 2. **Nested compositor (WSL2 + WSLg):** the real Prism runs as a Wayland client of WSLg with real Qt apps inside it.
 3. **Full image in a VM:** QEMU with 3D acceleration to test boot, greeter and updates.
@@ -614,7 +623,9 @@ need confirmation ([release questions](docs/release/QT.md),
 
 - QOR OS is developed on the **commercial Qt** kit, including commercial tooling such as `qmlsc`.
 - The repository is **private** and the code **proprietary** (`LICENSE`).
-- Code from demiurge-chain (QQ, ARQADE, QOR Media as they came) remains **Apache-2.0** with its notices; work on them since QOR-0015 is proprietary, except ARQADE's rules, which its server shares.
+- Code from demiurge-chain remains **Apache-2.0** with its notices. In the working tree that is QQ's Ember Climb sample in
+  the Store's test fixtures, listed in `LICENSES/from-demiurge-chain.txt`; the set-aside products keep theirs at the tag
+  `parked/2026-12-18` (QOR-0030).
 - Third-party assets are permissively licensed (OFL fonts, ISC/MIT icons) and listed in `THIRD_PARTY_NOTICES.md`.
 - **Distributing** Qt inside a free-to-download OS image and SDK needs The Qt Company's written confirmation before
   any public release (QOR-0008).
@@ -640,14 +651,17 @@ spends its own effort on Prism, Lumen, QQ and the first-party experience.
 
 ## 16. Roadmap (phases with exit criteria)
 
-The detail, with every item, is [docs/ROADMAP.md](docs/ROADMAP.md).
+The detail, with every item, is [docs/ROADMAP.md](docs/ROADMAP.md). Since
+[QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md) the boot path comes first: Phase 1's exit is the operating system
+on native Linux, and Phase 3 comes before Phase 2. The products, Qonsole, Q Pi and the SDK return after the operating
+system boots, each by a record of its own.
 
 | Phase | Goal | Exit |
 |-------|------|------|
-| **0 · Clear the ground** | One repository, the products carried, the core pinned, one rulebook | Builds and tests in CI on Windows and Linux, products included |
-| **1 · One stack** | QQ, ARQADE and QOR Media on Linux inside Prism; controllers; Lumen everywhere; Home and Library | Orb Run plays inside Prism on Linux with a DualSense |
-| **2 · Identity and keys** | The vault as a service, one QOR ID sign-in, Social and the Library index in the shell | Sign in once, chat in World, publish Orb Run on the devnet from QQ Studio inside Prism |
-| **3 · Boots and plays PC games** | The Fedora Atomic image, Prism's KMS backend, Steam through gamescope, the greeter, updates with rollback | The reference laptop boots QOR OS at 360 Hz on its panel and 60 Hz on a television, and plays a Steam game and Orb Run |
+| **0 · Clear the ground** | One repository, the products carried, the core pinned, one rulebook | Builds and tests in CI on Windows and Linux, products included (recorded complete on 27 October 2026, before the products were set aside) |
+| **1 · One stack** | The operating system on native Linux: Prism, Lumen, Home and the system applications; controllers; sound | Prism with Lumen, Home and the system applications runs on native Linux on the reference laptop, with a DualSense and sound, and Linux CI runs the operating system's suites |
+| **3 · Boots and plays PC games** | The Fedora Atomic image, Prism's KMS backend, Steam through gamescope, the greeter, updates with rollback | The reference laptop boots QOR OS at 360 Hz on its panel and 60 Hz on a television, and plays a Steam game |
+| **2 · Identity and keys** | The vault as a service, one QOR ID sign-in, Social and the Library index in the shell | Sign in once and chat in World inside Prism |
 | **4 · The ecosystem** | The public SDK, one catalogue, the Store's developer program, the premium shell features | An outside developer ships a QQ game to QOR OS with only the public SDK |
 
 ---
@@ -657,12 +671,12 @@ The detail, with every item, is [docs/ROADMAP.md](docs/ROADMAP.md).
 | Risk | Impact | Mitigation |
 |------|--------|-----------|
 | Prism's KMS backend (several GPUs, per-output refresh, VRR) takes far longer than planned | Blocks booting on gaming laptops | Backend-agnostic shell; the requirement written as one acceptance test; Waylib as a fallback for the backend only |
-| Scope: an OS plus seven products for one founder with agents | Never ships | QOR-0007 fixes 1.0; Phases 1 and 3 are the ones that make QOR OS real; reuse Fedora, gamescope, Proton |
+| Scope: an OS plus seven products for one founder with agents | Never ships | QOR-0007 fixes 1.0; QOR-0030 sets the products, Qonsole, Q Pi and the SDK aside until the operating system boots, and puts Phases 1 and 3 first; reuse Fedora, gamescope, Proton |
 | Game compatibility | Players can't run their games | Proton and gamescope; anti-cheat is the publishers' decision, said plainly |
 | Keys on an operating system | Loss of people's assets | One source in the QOR core, a vault service outside every app, approvals in the trusted layer, an external review before value |
 | Hosting of QOR ID and Social on one provider in one region | People can't sign in | Offline login, then a second region, before QOR ID signs people in to the OS |
 | Licensing: Qt for a distributed OS, trademarks, code signing | Legal and product risk | Release gates in QOR-0008, settled before any public image |
-| ARQADE's rules shared with demiurge-chain | A game and ARQADE's server judging a run differently | Same paths and one fixture per game; `tools/upstream/demiurge.sh status` shows when the rules differ; each change made in both ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md)) |
+| Set-aside products drift from the operating system | Bringing a product back costs more the longer it waits | Prism's product host and Library depend on no product's code and are tested with stand-ins; each product returns by its own record, with its build, CI, tests and documents ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)) |
 
 ---
 
@@ -671,12 +685,13 @@ The detail, with every item, is [docs/ROADMAP.md](docs/ROADMAP.md).
 | Question | Decision | Record |
 |----------|----------|--------|
 | Decision log and rules | One rulebook (`AGENTS.md`), one log, three series | [QOR-0001](docs/decisions/QOR-0001-one-rulebook-and-one-decision-log.md) |
-| Where the code lives | Private `qor-os` from QTOS's history; QQ, ARQADE, QOR Media carried, then developed here; the network stays public | [QOR-0002](docs/decisions/QOR-0002-one-repository-from-qtos-and-demiurge.md), [QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md) |
+| Where the code lives | Private `qor-os` from QTOS's history; QQ, ARQADE, QOR Media carried, then developed here, now set aside at a tag; the network stays public | [QOR-0002](docs/decisions/QOR-0002-one-repository-from-qtos-and-demiurge.md), [QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md), [QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md) |
 | Code that handles keys | The QOR core, from demiurge-chain at a pinned commit, never copied | [QOR-0003](docs/decisions/QOR-0003-the-qor-core-at-a-pinned-commit.md) |
 | Base image | Fedora Atomic with bootc; NVIDIA open modules; Mesa | [QOR-0004](docs/decisions/QOR-0004-the-base-image-is-fedora-atomic.md) |
 | Displays and the compositor's backend | Every display at its own rate on every GPU; Prism's own KMS backend; the gate deferred | [QOR-0005](docs/decisions/QOR-0005-every-display-at-its-own-refresh.md), [QTOS-0003](docs/decisions/qtos/QTOS-0003-compositor-strategy.md) |
 | Money | 1.0 moves no money; free items and test CGT | [QOR-0006](docs/decisions/QOR-0006-qor-os-1-0-moves-no-money.md) |
-| 1.0 scope | Shell, Home and Library, QQ, ARQADE, QOR Media, Social, the vault, Steam | [QOR-0007](docs/decisions/QOR-0007-what-1-0-ships.md) |
+| 1.0 scope | Shell, Home and Library, QQ, ARQADE, QOR Media, Social, the vault, Steam; the rows for QQ, ARQADE and QOR Media wait while they are set aside | [QOR-0007](docs/decisions/QOR-0007-what-1-0-ships.md), [QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md) |
+| What the working tree holds | The operating system only, until it boots and runs on bare metal; QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK kept whole at `parked/2026-12-18`; the boot path first, Phase 3 before Phase 2 | [QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md) |
 | Unreal Engine | Epic's own Linux builds, unchanged, never carried by QOR OS; a plugin joins them to the ecosystem | [QOR-0020](docs/decisions/QOR-0020-unreal-engine-on-qor-os.md) |
 | Projects, engines, stores | A workspace for every project; engines through small adapters; two stores on shared services | [QOR-0021](docs/decisions/QOR-0021-projects-engines-and-two-stores.md) |
 | Public release | Release gates the owner holds | [QOR-0008](docs/decisions/QOR-0008-before-a-public-release.md) |
@@ -705,4 +720,5 @@ state. Current work and readiness belong to [ROADMAP.md](docs/ROADMAP.md) and
 5. ✅ One rulebook and one decision log, QOR-0001 to QOR-0009.
 6. ✅ CI green on Windows and Linux, with runners shared across the organisation.
 7. ✅ Move the core's pin to Demiurge's L13.2.
-8. ⏭ Phase 1: the products inside Prism on Linux.
+8. ⏭ Phase 1: the products inside Prism on Linux. (Amended on 18 December 2026 by
+   [QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md): the operating system on native Linux, the products set aside.)

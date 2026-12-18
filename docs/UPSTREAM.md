@@ -2,18 +2,26 @@
 
 demiurge-chain (`QOR-MATRIX/demiurge-chain`, public, Apache-2.0) is
 Demiurge's repository: the chain, QOR ID, Social, ARQADE's website and the QOR
-Launcher. QOR OS shares three things with it:
+Launcher. QOR OS shares two things with it:
 
 - the QOR core, built from it at a pinned commit
   ([QOR-0003](decisions/QOR-0003-the-qor-core-at-a-pinned-commit.md));
-- ARQADE's rules and recorded runs;
-- Demiurge's one look.
+- Demiurge's one look, `docs/design/tokens.json`, copied.
 
 QQ, ARQADE's app and games, and QOR Media came from it with their history
-([QOR-0002](decisions/QOR-0002-one-repository-from-qtos-and-demiurge.md)).
-They are developed here since 29 October 2026
-([QOR-0015](decisions/QOR-0015-the-products-are-developed-here.md)), and
-demiurge-chain's copies of them are frozen (its ADR-126).
+([QOR-0002](decisions/QOR-0002-one-repository-from-qtos-and-demiurge.md)) and
+were developed here from 29 October 2026
+([QOR-0015](decisions/QOR-0015-the-products-are-developed-here.md)). On
+18 December 2026 they were set aside, kept whole at the tag `parked/2026-12-18`
+([QOR-0030](decisions/QOR-0030-bare-metal-first.md)). ARQADE's rule modules and
+recorded runs are no longer carried here, so demiurge-chain's copies are now the
+only working copies, and QOR-0015's shared rules wait with the products. The
+procedures for them (the fixtures' subtree, changing a game's rules in both
+repositories, the products' licence list) are at the tag, in this document and
+`tools/upstream/demiurge.sh` as they stood. What is left here from
+demiurge-chain is QQ's Ember Climb sample, moved unchanged into the Store's
+demonstration fixtures (`tests/store/fixtures-demo/source/ember-climb/`) and
+listed in [`LICENSES/from-demiurge-chain.txt`](../LICENSES/from-demiurge-chain.txt).
 
 The owner now wants one canonical development repository for these systems
 ([QOR-0028](decisions/QOR-0028-plan-one-canonical-development-repository.md)).
@@ -22,21 +30,17 @@ move code, change the core pin or alter the sharing rules below. A later proposa
 must reconcile public/private access and licences, core ownership, frozen
 launcher consumers, shared rules and deployment continuity before any cutover.
 
-**Current execution scope, 19 November 2026:** Demiurge/QOR ID/Auth integration
-remains a vision; new integration code and repository migration are **on hold**.
-Preserve the existing core pin, carried code, licences and sharing contracts.
-The standalone Windows Qonsole work does not implement account/authentication
-or move upstream code. [ROADMAP.md](ROADMAP.md#the-order-of-work) owns resumption
-and current priorities; historical commands/evidence below are not authorization.
+**Current execution scope:** Demiurge/QOR ID/Auth integration remains a vision;
+new integration code and repository migration are **on hold**. Preserve the
+existing core pin, the copied look and their licences.
+[ROADMAP.md](ROADMAP.md) owns resumption and current priorities; historical
+commands and evidence below are not authorization.
 
 ## What is shared
 
-| Path (the same here and upstream) | What it is | How | Upstream record |
-|-----------------------------------|------------|-----|-----------------|
-| `products/arqade/tests/fixtures/` | Recorded runs that ARQADE's games replay here and its rules replay upstream | carried by `git subtree`, with history | ADR-102 |
-| ARQADE's rules: `logic/rules.mjs` of Orbital, Void Runner, Synapse and Rift Survivor, and the arenas' `logic/arena.mjs`, in `products/arqade/games/` | The rules and nothing else, which ARQADE's Node tests upstream import and its service is to confirm runs by | kept identical, changed in both at once ([below](#changing-a-games-rules)) | ADR-102, ADR-116 (proposed) |
-| QOR OS's own games ([QOR-0017](decisions/QOR-0017-arqades-new-games.md)): Ever Rift's and Darkveil's `logic/rules.mjs`, their Node tests in `products/arqade/tests/` (and Darkveil's pilot) and their fixtures | Written here, under Apache-2.0; its Node test runs in QOR OS's lint workflow too | taken there by one pull request once the owner names the game ([QOR-0019](decisions/QOR-0019-ever-rift-and-darkveil.md)), then kept identical like the rules above. These two went there in [#117](https://github.com/QOR-MATRIX/demiurge-chain/pull/117), merged on 1 November 2026 (`74a1014`). Bellwick's stay here until the owner names it, so `demiurge.sh status` lists its rules as differing until then | ADR-129 |
-| `docs/design/tokens.json` | Demiurge's one look: the products' own colours outside QOR OS, and what their tests read. In QOR OS they wear Lumen's roles under its names ([QOR-0016](decisions/QOR-0016-the-products-wear-lumen.md)) | copied at the same commit | ADR-108 |
+| Path | What it is | How | Upstream record |
+|------|------------|-----|-----------------|
+| `docs/design/tokens.json` | Demiurge's one look, which Lumen maps onto its roles ([QOR-0016](decisions/QOR-0016-the-products-wear-lumen.md)) | copied from upstream, the same path | ADR-108 |
 | The QOR core (`tools/qor-launcher/core/` upstream) | Keys, profiles, amounts, the C bridge | built at a pinned commit, never copied | ADR-103, ADR-104 |
 
 Everything Demiurge runs as a service stays upstream: the chain, QOR ID,
@@ -50,45 +54,12 @@ The homepage moved to this repository's `site/` on 13 November 2026 under
 developed here, without an ongoing subtree sync. Vercel's existing Astra Matrix /
 qor project targets QOR-MATRIX/QOR-OS `main`, root `site`.
 
-## The products, developed here
-
-| Path | What it is | Upstream record |
-|------|------------|-----------------|
-| `products/qq/` | QQ, the QOR Engine: the runtime, QQ Studio, the QQ Player, the agent's tools, tests | ADR-081, ADR-083, ADR-105 |
-| `products/arqade/qt/` | ARQADE's Qt app | ADR-102 |
-| `products/arqade/games/` | ARQADE's games and arenas, rebuilt in QQ | ADR-102 |
-| `tools/qor-media/` | QOR Media: player, viewer, editor, PDF reader | ADR-094 |
-
-They came by `git subtree`, with their history, at the paths they have
-upstream. They keep those paths, so that ARQADE's build still finds QQ's
-runtime at `../../qq/runtime`, its games at `../games` and its fixtures at
-`../tests/fixtures`, and each product's tests still find
-`docs/design/tokens.json`.
-
-Since QOR-0015:
-
-- **They are not pulled.** Only the shared ARQADE rules, tests/pilots and recorded
-  runs listed above move back upstream; product application code stays here.
-- **Licence.** Their files from demiurge-chain stay Apache-2.0; they are
-  listed in [`LICENSES/from-demiurge-chain.txt`](../LICENSES/from-demiurge-chain.txt),
-  and one changed here says so near its top. Other work on them is QOR OS's,
-  under [`LICENSE`](../LICENSE).
-- **The Windows launcher** ships demiurge-chain's frozen copies, the same code
-  as its 0.1.17. Only the owner releases a fix into them, by a pull request
-  there.
-- **Their open items** from Demiurge's roadmap are in [ROADMAP.md](ROADMAP.md).
-
 ## State
 
-The carry dates and upstream merge results below are historical checkpoints,
-not a fresh upstream audit. The core pin is checked against the current
+The upstream merge results below are historical checkpoints, not a fresh
+upstream audit. The core pin is checked against the current
 [`core/CMakeLists.txt`](../core/CMakeLists.txt). Remote equality and open upstream
 work need their own current check; the dated checkpoints do not establish either.
-
-| Path | Upstream commit it was last split at |
-|------|---------------------------------------|
-| `products/arqade/tests/fixtures/` | demiurge-chain `28d9e97` (`main`, 26 October 2026). Unchanged upstream as of `8b4344e` (29 October, the merge of #113), so no pull was needed |
-| The four products | `28d9e97`, identical in their paths to `db98ac0`, where demiurge-chain froze its copies. Developed here since |
 
 | QOR core pin | Features | What that core has |
 |--------------|----------|---------------------|
@@ -96,10 +67,10 @@ work need their own current check; the dated checkpoints do not establish either
 | `e99c7ce62045da08701a2ad6f7769a1a1d87afe6` (27 October 2026, the merge of #107) | `desktop` | Everything below, plus the modules L13.2 moved in from the Windows launcher: QOR ID's and Social's clients, the chain client, the Library's index, the Mesh and Qontrol. The bridge's commands are unchanged |
 | `28d9e970fef3bcedb0d0cfbdcf71c74949fed5ec` (26 October 2026, the first pin) | none | Sparks and errors, the vault, profiles and their confirmations; bridge commands `core_version`, `token_info`, `parse_amount`, `format_sparks` |
 
-`tools/upstream/demiurge.sh status` prints local subtree metadata and the current
-core pin. Its rules comparison uses the local upstream clone's **last fetched**
-`origin/main`; it neither fetches nor proves current remote equality. Update the
-recorded state when an authorised upstream change actually lands.
+`tools/upstream/demiurge.sh status` prints the current core pin and, where the
+local upstream clone exists, whether the look matches that clone's **last
+fetched** `origin/main`; it neither fetches nor proves current remote equality.
+Update the recorded state when an authorised upstream change actually lands.
 
 On 13 November, Rust 1.98.1 on Windows and native ARM64 reports a future-compatibility
 warning in `proc-macro-error2` 2.0.1, reached through `subxt-macro` 0.51.0. The
@@ -200,74 +171,37 @@ format check is not a compiled/tested core. Other upstream audit failures remain
 visible even if these four are repaired.
 
 Only after the upstream repair is reviewed and integrated should QOR OS update
-`core/CMakeLists.txt` and the pinned source references in
-[`sdk/developer-tools.json`](../sdk/developer-tools.json) together. Revalidate the
-discovery catalogue and required native/core checks for the new pin, update the
-existing status/security documents and preserve the exact evidence. Do not copy
+`core/CMakeLists.txt`. Revalidate the required native/core checks for the new
+pin, update the existing status/security documents and preserve the exact
+evidence. (The SDK's developer catalogue, which also named the pin, is set aside
+at the tag `parked/2026-12-18`; it is brought up to date when the SDK returns.) Do not copy
 the core here or describe the full ecosystem as secure from one passing audit.
 
-## Pulling from upstream
+## Copying the look from upstream
 
-For an owner-authorised upstream update, from a clean working tree in Git Bash
-or WSL. `pull` fetches upstream and creates merge/copy commits; it is not a
-read-only check. Preserve existing work rather than stashing or discarding it
-merely to make this command run.
+For an owner-authorised update, from a clean working tree in Git Bash or WSL.
+`pull` fetches upstream and creates a commit; it is not a read-only check.
+Preserve existing work rather than stashing or discarding it merely to make this
+command run.
 
 ```bash
-tools/upstream/demiurge.sh pull            # the fixtures and the look, from demiurge-chain main
+tools/upstream/demiurge.sh pull            # the look, from demiurge-chain main
 tools/upstream/demiurge.sh pull <commit>   # or a specific commit
-pwsh tools/dev/products.ps1                # build and test the products against them
 ```
 
 The script keeps a clone of demiurge-chain in `../_upstream/demiurge-chain`
-(set `QOR_UPSTREAM_DIR` to change it). It splits the fixtures' upstream
-history there (`git subtree split`) and merges it here (`git subtree pull`),
-in a merge commit. It then copies `docs/design/tokens.json` at the same
-commit, commits that file if changed, and says if ARQADE's rules differ from upstream's. Splitting is
-deterministic, so every pull adds only what is new.
+(set `QOR_UPSTREAM_DIR` to change it). It copies `docs/design/tokens.json` at
+that commit and commits the file if it changed. Then regenerate the tokens
+(`tools/tokens/generate_tokens.py`) and run the suites before pushing.
 
-## Changing the products
+A change to the look made here goes upstream as a patch, which applies there
+because the path is the same:
 
-A change to a product is made here, like any other in QOR OS. A file from
-demiurge-chain that is changed gets a line near its top saying so, as
-Apache-2.0 §4(b) requires:
-
-```cpp
-// Changed for QOR OS: <what changed and why>.
+```bash
+tools/upstream/demiurge.sh patch <commit>   # writes build/upstream-patches/*.patch
+# then, on a branch of demiurge-chain:
+git am /path/to/qor-os/build/upstream-patches/*.patch
 ```
-
-A file added to a product carries QOR OS's SPDX header
-(`tools/ci/check_headers.py` checks it). The products keep their own build
-scripts and formatting; don't reformat them.
-
-## Changing a game's rules
-
-ARQADE's rules live once, in each game's `logic/rules.mjs` (the arenas'
-`logic/arena.mjs`), and are used in two repositories: by the game here, and
-by ARQADE's Node tests and service upstream. Every change to a game's rules
-fails its test until its fixture and the digest of the rules' state are made
-again ([games/README.md](../products/arqade/games/README.md)). So a change to
-the rules is made in both repositories at once:
-
-1. **Here:** change the rules and the game, record the game's run again
-   with ARQADE's games suite, and commit. For QOR OS's own games, update the
-   digest their Node test pins here too (`node --test
-   products/arqade/tests/<game>.test.mjs`).
-2. **Upstream:** write the change as patches, which apply there because the
-   paths are the same:
-
-   ```bash
-   tools/upstream/demiurge.sh patch <commit>   # the rules, fixtures, look and shared tests it changed
-   # then, on a branch of demiurge-chain:
-   git am /path/to/qor-os/build/upstream-patches/*.patch
-   ```
-
-   Update the digests its Node tests pin (`products/arqade/tests/`), and open
-   a pull request there for the owner. Published there, the rules stay
-   Apache-2.0, and reach the Windows launcher's frozen games at its next
-   release, so the change has to suit those too.
-3. **Once it is merged,** `tools/upstream/demiurge.sh status` shows the rules
-   the same as upstream's again, and a pull takes the fixture back unchanged.
 
 ## Moving the core's pin
 
@@ -320,7 +254,9 @@ the rules is made in both repositories at once:
   pin in the file.
 - **26 October 2026, `28d9e97`:** the first pin, with no features.
 
-### Open upstream
+## History
+
+### Open upstream, 29 October 2026
 
 At the 29 October cut-over, no item remained for that transition. This is not a
 current inventory of upstream pull requests. ADR-126, demiurge-chain's side of
@@ -336,7 +272,7 @@ RUSTSEC-2026-0344 in `ruzstd`, which only subxt's light client reaches and
 nothing builds. ADR-122 (#109) has the six active crates, the core among
 them, declare Apache-2.0, the repository's licence, instead of MIT.
 
-## The cut-over, 29 October 2026
+### The cut-over, 29 October 2026
 
 QOR-0002 kept demiurge-chain the products' upstream until a record moved
 their development here. On 29 October 2026 the owner asked to "move forward
@@ -350,4 +286,6 @@ with their development transition to this repo entirely", and chose:
 [QOR-0015](decisions/QOR-0015-the-products-are-developed-here.md) records it
 here and ADR-126 upstream. Nothing had changed upstream in the products'
 paths since the carry, so nothing was pulled first. From then on, the
-products' paths are QOR OS's own, except ARQADE's rules, which stay shared.
+products' paths were QOR OS's own, except ARQADE's rules, which stayed shared.
+On 18 December 2026 [QOR-0030](decisions/QOR-0030-bare-metal-first.md) set
+those paths aside, ARQADE's rules with them.

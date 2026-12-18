@@ -16,13 +16,13 @@ SPEC.loader.exec_module(headers)
 HEADER = "// SPDX-License-Identifier: LicenseRef-QOR-OS-Proprietary\n"
 
 
-class Products(unittest.TestCase):
+class Carried(unittest.TestCase):
     def setUp(self) -> None:
         self.dir = tempfile.TemporaryDirectory()
         self.repo = Path(self.dir.name)
         self.write("kit/Button.qml", HEADER + "Item {}\n")
-        self.write("products/qq/runtime/clips.cpp", '#include "clips.h"\n')
-        self.list("products/qq/runtime/clips.cpp")
+        self.write("tests/store/fixtures-demo/source/game/logic.qml", '#include "clips.h"\n')
+        self.list("tests/store/fixtures-demo/source/game/logic.qml")
 
     def tearDown(self) -> None:
         self.dir.cleanup()
@@ -37,19 +37,19 @@ class Products(unittest.TestCase):
     def test_a_listed_file_keeps_its_own_notice(self) -> None:
         self.assertEqual(headers.check(self.repo), (1, [], []))
 
-    def test_a_file_added_to_a_product_needs_the_header(self) -> None:
-        self.write("products/qq/runtime/new.cpp", "int x;\n")
-        self.write("tools/qor-media/src/new.h", HEADER + "#pragma once\n")
+    def test_a_file_added_beside_a_carried_one_needs_the_header(self) -> None:
+        self.write("tests/store/fixtures-demo/source/game/new.qml", "int x;\n")
+        self.write("tests/store/tst_new.cpp", HEADER + "int y;\n")
         checked, missing, stale = headers.check(self.repo)
-        self.assertEqual((checked, missing, stale), (3, ["products/qq/runtime/new.cpp"], []))
+        self.assertEqual((checked, missing, stale), (3, ["tests/store/fixtures-demo/source/game/new.qml"], []))
 
     def test_a_listed_file_that_is_gone_is_reported(self) -> None:
-        self.list("products/qq/runtime/clips.cpp", "products/qq/runtime/gone.cpp")
-        self.assertEqual(headers.check(self.repo)[2], ["products/qq/runtime/gone.cpp"])
+        self.list("tests/store/fixtures-demo/source/game/logic.qml", "tests/store/fixtures-demo/source/game/gone.qml")
+        self.assertEqual(headers.check(self.repo)[2], ["tests/store/fixtures-demo/source/game/gone.qml"])
 
-    def test_only_the_products_may_be_listed(self) -> None:
+    def test_only_carried_files_may_be_listed(self) -> None:
         self.write("kit/Old.qml", "Item {}\n")
-        self.list("products/qq/runtime/clips.cpp", "kit/Old.qml")
+        self.list("tests/store/fixtures-demo/source/game/logic.qml", "kit/Old.qml")
         checked, missing, stale = headers.check(self.repo)
         self.assertEqual((missing, stale), ([], ["kit/Old.qml"]))
 

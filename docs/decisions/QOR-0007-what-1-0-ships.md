@@ -2,7 +2,8 @@
 
 - **Status:** Accepted; its Games row joined by native Linux games, installed by hand, by
   [QOR-0020](QOR-0020-unreal-engine-on-qor-os.md); QQ's project workspaces, and free games and asset packs from
-  QOR-MATRIX through two stores, added by [QOR-0021](QOR-0021-projects-engines-and-two-stores.md)
+  QOR-MATRIX through two stores, added by [QOR-0021](QOR-0021-projects-engines-and-two-stores.md); its rows for QQ games, ARQADE,
+  making games and QOR Media wait while the products are set aside, by [QOR-0030](QOR-0030-bare-metal-first.md)
 - **Date:** 2026-10-26
 - **Deciders:** the owner
 - **Relates to:** QOR-0002 to QOR-0006, [ROADMAP.md](../ROADMAP.md)

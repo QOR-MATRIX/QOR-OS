@@ -314,11 +314,12 @@ catalogue's digest and that its name and first bytes are a picture's. That is no
 key exists to keep out of the repository. It is in tests and in a build that asks for it, never in a release: nothing of it is
 in any other binary, and its key opens nothing else. It has two catalogues in turn, `v1` and `v2` (sequences 1 and 2). Each holds
 Ember Climb as a `game`, its art as an `asset-pack` (1.0.0, then 1.1.0), and Ember Climb's editable project as a draft. Everything
-in it is the Apache-2.0 sample in `products/qq/samples/ember-climb/`, with its licence and notice in each package. It expires in
+in it is QQ's Apache-2.0 Ember Climb sample, kept unchanged in `tests/store/fixtures-demo/source/ember-climb/` since QQ was set
+aside ([QOR-0030](decisions/QOR-0030-bare-metal-first.md)), with its licence and notice in each package. It expires in
 2099, because tests read it for years. Its portable QQ source and assets name Linux x86-64, Linux ARM64 and Windows x86-64
-in both the signed catalogues and package manifests. The ARM64 entry permits the native Q Pi installation/update fixtures;
-it does not qualify the sample's graphics, physical devices or a Q Pi image. The Store still refuses a platform absent from
-signed metadata. Regeneration uses only fresh throwaway keys; the first-party catalogue and its signing keys are unchanged.
+in both the signed catalogues and package manifests. The ARM64 entry served the native Q Pi installation/update fixtures,
+now set aside; it does not qualify the sample's graphics, physical devices or an ARM64 image. The Store still refuses a
+platform absent from signed metadata. Regeneration uses only fresh throwaway keys; the first-party catalogue and its signing keys are unchanged.
 
 ### The demonstration build
 
@@ -355,8 +356,8 @@ waiting until they are on again. Ember Climb, once installed, is in Home's Libra
 first-party catalogue cannot be signed again without the owner's key. The second `StoreEngine` has its own key and its own folder,
 `demonstration/` in the Store's data location, which the first looks past. Each refuses the other's catalogue by its signature.
 Once the second has taken a format 2 catalogue, it refuses format 1, as any engine does. It is told creator features from Settings
-as they change, and that this system has QQ at the version in this tree. QQ keeps its own build, so that says which QQ this is, and
-not that it has been built.
+as they change, and that this system has QQ 0.1.0, the version QQ had when it was set aside, pinned as `QOR_STORE_QQ_VERSION` in
+`store/CMakeLists.txt`. That says which QQ the demonstration's listings name, and not that QQ is built or installed.
 
 **What a page gets.** Every list asks of a view named `"player"` or `"creator"`, and any other name answers nothing. No page merges
 them, and the Library keeps what each engine installed on a card of its own. A map holds no path a catalogue chose: a page asks for a
@@ -385,26 +386,18 @@ with Next Catalogue beside the refusal. That is the sequence working. A fresh `Q
 **Playing a game from the Store.** An installed game is in the shell's Library (`prism/shell/library.h`) and Home, from the
 Store, by the name its developer signed: listed from the engine's own record of what is installed, never by reading a folder for
 games, and only while the Player Store lists it, or the Creator Store with creator features on. As it is played, it is checked
-again, whole: every file as its developer signed it, nothing beside them, and no link (`StoreEngine::isIntact`). Then the QQ
-Player starts on the scene its own `game.json` names, the file a QQ Studio build writes (`products/qq/studio/gamebuild.cpp`), held
-to what that writes: a plain file directly in the game's `scenes/`. Nothing is guessed from its files, so a game with no
-`game.json` does not play. A game that has changed, or names a scene anywhere else, does not play, and says why in plain words; it
-stays installed, for the Store to remove. The Player plays it behind the walls every QQ game has (`tst_playerwall`), and nothing of
-it is trusted more than a game built here. The demonstration's Ember Climb carries the `game.json` a build would.
-QQ's own `tst_storegame` lays its signed package out as the Store installs it and has the real QQ Player play it, walled, from
-that scene to its first frame.
+again, whole: every file as its developer signed it, nothing beside them, and no link (`StoreEngine::isIntact`). Then Prism
+starts the QQ Player on the scene its own `game.json` names, the file a QQ Studio build writes, held to what that writes: a plain
+file directly in the game's `scenes/`. Nothing is guessed from its files, so a game with no `game.json` does not play. A game that
+has changed, or names a scene anywhere else, does not play, and says why in plain words; it stays installed, for the Store to
+remove. The demonstration's Ember Climb carries the `game.json` a build would. With QQ set aside, the Player is a stand-in in
+Prism's suites (`prism_store_play`); the real Player's walls (`tst_playerwall`) and its own Store suite (`tst_storegame`) are at the
+tag `parked/2026-12-18` with QQ.
 
-**In a project.** QQ Studio's asset library uses what this engine installed (`products/qq/README.md`, "The asset library"). When
-Prism starts QQ Studio it names this engine's folder in `QOR_ASSET_PACKS`, and only where this engine exists, so a build without
-the demonstration says nothing. The Studio reads `installed.json` and `items/<id>/` there as a stranger's would be read. It never
-writes there: installing, updating and removing stay the Store's. It checks each `asset-pack` itself, every time: exactly the files its
-manifest lists, every digest, every kind and first bytes, every model's names. It does not check the developer's signature, since it
-holds no key, and keeps the manifest's digest and signature in the project's `assets.lock.json` so that can be checked later. A
-listing's `provenance` reaches the Studio through `installed.json`, and the Studio believes it only where the record says it came from
-the signed listing (`"provenanceFrom": "listing"`), as this engine does, and not from a record rebuilt out of manifests. Each field
-may be as long as the catalogue allows, 8,192 characters, and goes into the lock whole. The whole lock must fit its existing 8 MiB
-limit; otherwise the Studio refuses the change before moving project files. `prism-test-store-install` (in `tests/store/`) is this engine on the
-command line, installing or removing one item in a folder, for QQ's `tst_assetlibrary` to join the two builds.
+**In a project.** When Prism starts QQ Studio it names this engine's folder in `QOR_ASSET_PACKS`, and only where this engine
+exists, so a build without the demonstration says nothing. QQ Studio's asset library, which read `installed.json` and
+`items/<id>/` there as a stranger's would be read, checked each `asset-pack` itself and kept what it found in a project's
+`assets.lock.json`, is set aside with QQ at the tag `parked/2026-12-18`, with the test program that joined the two builds.
 
 ## Building the catalogue
 
@@ -472,8 +465,8 @@ its `installed.json` entry at install and at each update, from the signed catalo
 `"provenanceFrom": "listing"`: it is the catalogue's word, signed by the store's key, not the developer's. Each field is text of
 at most 8192 characters, as the catalogue caps it, kept as it is and shown as plain text. Read back, it is believed only so
 marked and so shaped. A record rebuilt from the folders has none, and says `"provenanceFrom": "none"`; a format 1 entry says
-nothing of it. An engine that does not know these fields reads the rest of the entry as before. QQ Studio's asset library reads
-it into a project's `assets.lock.json`.
+nothing of it. An engine that does not know these fields reads the rest of the entry as before. QQ Studio's asset library, set
+aside with QQ, read it into a project's `assets.lock.json`.
 
 **Native Windows validation, 5 November 2026.** With the existing commercial Qt 6.12/MSVC kit and a private standard
 Windows Temp root, the unfiltered format-2 suite passes 614 Qt cases/all 149 Windows functions, zero failures/skips.

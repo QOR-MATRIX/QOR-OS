@@ -1,6 +1,7 @@
 # QOR-0019: Ever Rift and Darkveil
 
-- **Status:** Accepted
+- **Status:** Accepted; the names stand, and the games are set aside from 18 December 2026 by
+  [QOR-0030](QOR-0030-bare-metal-first.md)
 - **Date:** 2026-10-31
 - **Deciders:** the owner, who wrote: "Lets name Gloamreach to "Darkveil" and Rift Delve to "Ever Rift"". What follows from
   the names is the assistant's.

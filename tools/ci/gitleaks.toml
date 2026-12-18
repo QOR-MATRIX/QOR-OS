@@ -4,6 +4,7 @@
 [extend]
 useDefault = true
 
+# QQ's suite was set aside by QOR-0030 (tag parked/2026-12-18); the history scan still reads it.
 [[allowlists]]
 description = "Made-up values in tests, the same file tools/ci/secrets-allowed.txt names"
 paths = [
@@ -58,6 +59,7 @@ regexes = [
 # against the signed Trixie package index and archive SHA-256 in builder-lock.
 # gitleaks also inspects the URL-decoded line, where the epoch separator is ':'.
 # Do not allow another value, field or path. Security CI exercises those bounds.
+# Q Pi's files were set aside by QOR-0030; the history scan still reads them.
 [[allowlists]]
 description = "Verified Debian passwd package archive filename"
 targetRules = ["generic-api-key"]

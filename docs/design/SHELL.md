@@ -35,8 +35,8 @@ branding and the planned OS splash are described separately in [the image guide]
 
 This is not device authentication. The non-simulator Prism capability report
 still reports authentication unavailable; the full device layer refuses it.
-Q Pi's planned maintained-base login is separate, with autologin disabled
-([image guide](../../image/README.md#q-pi-development-edition)).
+Q Pi's planned maintained-base login was separate, with autologin disabled; Q Pi
+is set aside ([QOR-0030](../decisions/QOR-0030-bare-metal-first.md)).
 
 ### Rail (`Rail.qml`)
 
@@ -153,7 +153,10 @@ top-right on `snappy`.
   it brings the one playing forward and says it is already open. Prism names
   each product's window and gives it its icon from Prism's own record.
   Closing the window ends the product. A toast says so when a product
-  crashes, exits with an error, or never connects.
+  crashes, exits with an error, or never connects. The products themselves are
+  set aside at the tag `parked/2026-12-18`
+  ([QOR-0030](../decisions/QOR-0030-bare-metal-first.md)); Prism's records and
+  this behaviour stay, and its suites check them with stand-ins.
 
 ### Spaces
 
@@ -220,7 +223,7 @@ The Library (`qor::Library`) finds what it shows until the QOR core's index
 - **QOR OS's QQ games:** folders that have scenes in `QOR_GAMES`, else in
   `share/qor-os/games` beside Prism and in the data folder.
   - **A game built in QQ Studio** is such a folder in the data folder's
-    `qor-os/games`, with a `game.json` (`products/qq/studio/gamebuild.h`). Its
+    `qor-os/games`, with a `game.json` (QQ Studio's `gamebuild.h`, at the tag). Its
     title, its first scene and how many times it was built are taken from there,
     read as a stranger's file: not through a link or a junction, not past 32 MB,
     and only a plain scene directly in its `scenes/`. Anything wrong with it and

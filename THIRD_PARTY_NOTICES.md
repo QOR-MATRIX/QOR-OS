@@ -15,20 +15,20 @@ so in a comment near its top, as the license's §4(b) requires.
 
 | Path | What it is | What is Apache-2.0 |
 |------|------------|--------------------|
-| `products/qq/` | QQ, the QOR Engine | The files listed in [`LICENSES/from-demiurge-chain.txt`](LICENSES/from-demiurge-chain.txt) |
-| `products/arqade/qt/`, `products/arqade/games/` | ARQADE's Qt app and its games | The same |
-| `tools/qor-media/` | QOR Media | The same |
-| `products/arqade/tests/fixtures/` | The runs ARQADE's games replay, still carried | All of it |
+| `tests/store/fixtures-demo/source/ember-climb/` | QQ's Ember Climb sample, unchanged, in the Store's demonstration fixtures | The files listed in [`LICENSES/from-demiurge-chain.txt`](LICENSES/from-demiurge-chain.txt) |
 | `docs/design/tokens.json` | Demiurge's one look, still copied | All of it |
 
-Since 29 October 2026 QQ, ARQADE's app and games, and QOR Media are developed
-in QOR OS ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md)).
-Changes made to their files after that, and files added to them, are QOR OS's,
-under [LICENSE](LICENSE), as the Apache License's §4 allows for
-modifications. The exception is ARQADE's five rule modules (each game's
-`logic/rules.mjs`, and the arenas' `logic/arena.mjs`). ARQADE's server shares
-them, so they are kept the same as demiurge-chain's and stay Apache-2.0 as
-they change. Everything else in this repository is proprietary too.
+QQ, ARQADE's app and games, and QOR Media were developed in QOR OS from
+29 October 2026 ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md))
+and set aside on 18 December 2026, kept whole at the tag `parked/2026-12-18`
+([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)). They are not in the
+working tree. Their notices, including ARQADE's Apache-2.0 rule modules and
+the fonts and libraries only they used (Cinzel, Barlow, IBM Plex Mono, Great
+Vibes and PDFium), are recorded in this file as it stands at that tag, and
+return here with them. Changes made in QOR OS to a file from demiurge-chain
+are QOR OS's, under [LICENSE](LICENSE), as the Apache License's §4 allows for
+modifications. Everything else in this repository is proprietary too, except
+the homepage's carried source below.
 
 The **QOR core** is built from demiurge-chain at a pinned commit and linked
 into QOR OS, not carried in this repository
@@ -62,13 +62,8 @@ website's carried-source licence is an exception to QOR OS's proprietary default
 | [Qt](https://www.qt.io) | 6.12.0 | build and runtime dependency | Commercial Qt license held by QOR-MATRIX |
 | [FFmpeg](https://ffmpeg.org) (through Qt Multimedia's FFmpeg backend) | 9.0.1, shipped with Qt | runtime dependency for decoding audio and video | LGPL 2.1 or later; distributed as Qt's shared libraries. See Qt's third-party notices |
 | PulseAudio client library (`libpulse0`, Linux) | system package | runtime dependency of Qt Multimedia | LGPL 2.1 or later |
-| [PDFium](https://pdfium.googlesource.com/pdfium/) (binary build by [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)) | `chromium/8111`, pinned by SHA-256 in `tools/qor-media/build.ps1` | fetched at build time; deployed beside QOR Media with its licences | BSD-3-Clause and Apache-2.0, with its own third-party licences in the release |
 | [Inter](https://rsms.me/inter/) (variable, roman and italic) | 4.1 | `kit/fonts/InterVariable*.ttf` | SIL Open Font License 1.1, see [`kit/fonts/LICENSE.Inter.txt`](kit/fonts/LICENSE.Inter.txt) |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (variable) | 2.304 | `kit/fonts/JetBrainsMono-Variable.ttf` | SIL Open Font License 1.1, see [`kit/fonts/LICENSE.JetBrainsMono.txt`](kit/fonts/LICENSE.JetBrainsMono.txt) |
-| [Cinzel](https://fonts.google.com/specimen/Cinzel) | as carried | `products/qq/runtime/fonts/`, `products/arqade/qt/fonts/` | SIL Open Font License 1.1, `Cinzel-OFL.txt` beside each copy |
-| [Barlow and Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow) | as carried | `products/*/fonts/`, `tools/qor-media/fonts/` | SIL Open Font License 1.1, `Barlow-OFL.txt` and `BarlowSemiCondensed-OFL.txt` beside each copy |
-| [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono) | as carried | `products/qq/studio/fonts/`, `tools/qor-media/fonts/` | SIL Open Font License 1.1, `IBMPlexMono-OFL.txt` beside each copy |
-| [Great Vibes](https://fonts.google.com/specimen/Great+Vibes) | as carried | `tools/qor-media/fonts/` | SIL Open Font License 1.1, `GreatVibes-OFL.txt` |
 | [Lucide](https://lucide.dev) icons (113-icon subset, recoloured) | lucide-static 1.61.0 | `kit/icons/*.svg` | ISC; icons derived from Feather are MIT. See [`kit/icons/LICENSE.lucide.txt`](kit/icons/LICENSE.lucide.txt) |
 | [wayland-protocols](https://gitlab.freedesktop.org/wayland/wayland-protocols): fractional-scale-v1, cursor-shape-v1, tablet-v2, xdg-activation-v1, relative-pointer-unstable-v1, pointer-constraints-unstable-v1, xdg-shell | 1.47 | `prism/compositor/protocols/*.xml` | MIT; the notice is in each file's `<copyright>` element |
 
@@ -91,5 +86,4 @@ QOR OS.
 When you add a third-party asset or library, add a row here and place its
 license text beside it. Fonts and icons are imported reproducibly:
 `tools/icons/import_lucide.py` for icons, and a direct copy of the upstream
-release for fonts (see [`kit/README.md`](kit/README.md)). Fonts in the carried
-products are managed upstream by Demiurge's `docs/design/tokens.mjs`.
+release for fonts (see [`kit/README.md`](kit/README.md)).

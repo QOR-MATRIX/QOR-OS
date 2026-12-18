@@ -1,9 +1,45 @@
 # Where QOR OS stands
 
-**2 December 2026 · private PC Alpha.** The next OS gate is an offline installation that opens Prism under the local account created during setup. The November 8 virtual machine reached first-run welcome and retained its completion across a reboot. Source `7ee11aa` added local account setup and password verification. A newer private builder-input image at `74c0f05` passed complete 159-file readback. It provides the inputs for composing the device image. A login-enabled installer, authenticated desktop, input and persistence still need an observed run.
+For Andrew, 18 December 2026. This session started from your newest branch,
+`review/prism-web-20261127` (commit `b6b446e`). It made `os/bare-metal`, which
+is not committed, pushed or merged yet.
 
-The approved Dell procedure requires 6,400 MiB of available host memory before allocating the builder and 3,072 MiB while it runs. The builder and installer tests use independent, offline virtual disks. Physical PC qualification, updates and rollback follow separately. [Image acceptance](image/README.md#pc-alpha-installer-and-system-updates-acceptance)
+**Bare metal first ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).**
+At your direction, the working tree is now only the operating system: Prism (the
+compositor, which draws every window, and the shell), Lumen and QOR Kit (the look
+and its controls), the services, input, audio, the Store's engine, the system
+apps, setup and the installer, the image recipe and the link to the QOR core.
 
-QOROS.info serves the OS website and browser preview. A reviewer used the keyboard to open `Welcome to Prism.txt` from the Shelf in private website candidate `b4b4e2a`. At a width of 320 CSS pixels, the reviewer confirmed that Escape closed the compatibility page’s menu and returned focus to Menu. The [automated tests](site/os/browser/public.spec.ts) for both interactions and the visual review are pending.
+**Set aside, nothing lost.** 661 files left the tree: QQ, ARQADE and its games,
+QOR Media, Qonsole, Q Pi, the SDK and the products' scripts. All of them are
+kept whole at the git tag `parked/2026-12-18` and the branch
+`parked/full-tree-2026-12-18`. Qonsole's unsaved Create/edit/Play/Back prototype
+was committed first, at the tag `parked/2026-12-18-qonsole-prototype`. A part
+comes back by a later record.
 
-QORSYNC.DEV remains the developer and ecosystem connector. The account endpoint is closed pending service integration. The trusted Launcher publisher and eight Windows fixtures remain open. Every row in the [PC Alpha evidence matrix](site/os/content/en/alpha/compatibility.md) names its platform, proof and next gate. The [roadmap](docs/ROADMAP.md) retains the longer-term product decisions.
+**What changed with it.** CI (the automatic build and test runs) no longer has
+product steps. A release now also needs Prism run on bare metal on a real
+graphics card, so the bar for a release is not lower than before. The Store's
+tests keep their sample game, which moved into the Store's test fixtures. The
+roadmap now puts booting (Phase 3) before identity and keys (Phase 2).
+
+**Checked this session.** The Windows build configures (CMake). Every pre-commit
+check passes, and every Markdown link outside `site/` resolves. The Python tool
+tests pass, with the Store's own tests, apart from one failure that was already
+on the branch: the GitHub policy test expects 4 workflows and finds 6, since the
+website added two. In one full run, isolated-VM tests failed on a machine short
+of memory; run alone, they pass.
+
+**Not done yet.** The full C++ build and its test suites haven't run. Free memory
+was 1.6 to 2.6 GB, below the project's 3 GB floor for heavy jobs, so they wait
+until memory is free.
+
+**Qt licence.** You told me your Qt licence is educational. The repository's
+records still say commercial (QTOS-0004, AGENTS.md §7, `docs/release/QT.md`).
+The educational agreement installed with Qt limits use to education, on one
+computer, with nothing passed to anyone else. A record correcting this is the
+next decision.
+
+**Next.** Run the full build and tests. Then commit, and review it with you.
+Then comes the next boot gate: the private PC installer opens Prism under the
+account made at setup ([image guide](image/README.md#pc-alpha-installer-and-system-updates-acceptance)).

@@ -11,7 +11,7 @@ Keyboard and mouse keep working throughout.
 
 | Piece | Where | What it does |
 |-------|-------|--------------|
-| Controller backends and `GamepadManager` | [`input/src/`](../input/src/) (`qor_gamepads`, in `qor_input`) | Find controllers, read them, present one standard layout; Qt Core and Gui only, so QQ links it too ([below](#games)) |
+| Controller backends and `GamepadManager` | [`input/src/`](../input/src/) (`qor_gamepads`, in `qor_input`) | Find controllers, read them, present one standard layout; Qt Core and Gui only, so a game runtime can link it too ([below](#games)) |
 | `Gamepads` | [`input/qml/gamepads.h`](../input/qml/gamepads.h) (`QOR.Input`) | The connected controllers and their live state, for QML |
 | `ControllerNavigator` | [`input/qml/navigator.h`](../input/qml/navigator.h) | Turns a controller into pointer, scroll and key input, and shell actions |
 | `ControllerGlyph` | [`input/qml/ControllerGlyph.qml`](../input/qml/ControllerGlyph.qml) | A button as printed on the controller in use |
@@ -23,7 +23,7 @@ Keyboard and mouse keep working throughout.
 
 This table describes implemented backend/driver coverage, not certification of
 every physical device and connection mode. The virtual-controller suites do not
-establish real Linux/Pi pairing, rumble or input acceptance; the roadmap keeps
+establish real Linux pairing, rumble or input acceptance; the roadmap keeps
 those hardware gates open.
 
 Every controller is presented in one standard layout (the one SDL, the Linux
@@ -114,24 +114,18 @@ Controllers › Vibration).
 
 ### Games
 
-A game reads the controller itself, through the same backends: QQ's `Input`
-(`products/qq/runtime/input.cpp`) takes every controller `GamepadManager`
-reports, combined, as its gamepad. That is the QQ Player, QQ Studio while it
-plays, and ARQADE's games, which run on QQ's runtime. Its sticks arrive with
-QOR.Input's dead zone already out, so QQ does not take out its own as well,
-and Guide is never a game's. A controller is heard only by the application
-in front: one pressed in the shell or another window moves nothing in a game
-behind it.
-
-A game's actions (`InputAction`) bind the pad's buttons by name, and the left
-stick's four ways too: `LS Up`, `LS Down`, `LS Left` and `LS Right`, each held
-while the stick leans past half way toward it, so a diagonal holds two. A game
-that moves a way at a time, as ARQADE's rewarded games do so their runs replay
-exactly, takes the stick as well as the d-pad that way (Ever Rift and Darkveil do).
+A game reads the controller itself, through the same backends. QQ's runtime
+did so: its `Input` took every controller `GamepadManager` reports, combined,
+as its gamepad, with QOR.Input's dead zone already out, and its actions bound
+the pad's buttons and the left stick's four ways by name. QQ and ARQADE, with
+that code and ARQADE's own controller handling, are set aside at the tag
+`parked/2026-12-18` ([QOR-0030](decisions/QOR-0030-bare-metal-first.md)). Guide
+is never a game's, and a controller is heard only by the application in front:
+one pressed in the shell or another window moves nothing in a game behind it.
 
 Under Prism, a product whose record says it plays with the controller
-(ARQADE and the QQ Player) has it while its window has the focus and nothing
-of the shell is open:
+(ARQADE and the QQ Player, in Prism's records) has it while its window has the
+focus and nothing of the shell is open:
 
 - the controller interface steps aside, with its cursor and hints, so a press
   is the game's alone;
@@ -139,39 +133,15 @@ of the shell is open:
 - a controller connected then is the game's, and nothing is asked.
 
 QQ Studio is not such a product, since it is mostly edited with keyboard and
-mouse: while it plays with the controller interface on, both answer.
-
-**ARQADE** takes the controller because its games read it themselves. Were
-the controller interface to answer as well, each d-pad press would also
-arrive as an arrow key, and East as Esc, which puts a game away. Its home
-answers the controller through QQ's `Input` too, with actions it defines
-only while the home shows: a game hears every action pressed while it plays
-and keeps it in its run.
-
-| Input | On ARQADE's home |
-|-------|------------------|
-| D-pad, arrow keys | The keyboard's focus to the nearest card, button or tab that way, its ring showing; held, it repeats. The page scrolls to keep the focus in view |
-| South (A, ✕), Return | Plays the card focused, or presses the button, as the button comes up: the game it starts never finds it held, or takes it as its own first press. Space presses too |
-| Back (View, Share) in a game | Puts the game away, as Esc does; the focus is on its card again. ARQADE reads it from the controller service itself (`src/controllerback.h`), so the game never hears it |
+mouse: while it plays with the controller interface on, both answer. Prism's
+suites check this with stand-ins for the products.
 
 ### Applications
 
 Every other application keeps the controller interface. Prism gives its
 window the d-pad as the arrow keys, South (once the d-pad has moved) as
 Return, and East as Esc, so an application answers the controller by
-answering the keyboard. QOR Media does:
-
-- on what is open (the picture, the player, the pages), the arrows keep their
-  own meaning: next picture, seeking, scrolling;
-- Return takes the keyboard to the controls: the player's Play, or the top
-  bar's way back;
-- on a control, the arrows go to the next control, or back with Up and Left,
-  as Tab and Shift+Tab do, and Return or Space presses it. The volume keeps
-  its own Left and Right;
-- Esc from a control the keys reached comes back to what is open. A second Esc
-  goes back to the Library.
-
-In the editor, Return types a new line, so its bar is reached by Tab.
+answering the keyboard.
 
 ### Preferences
 
@@ -194,8 +164,7 @@ qor-gamepads --light ff6b00   # light bar colour (PlayStation)
 
 `QOR_GAMEPADS=virtual` keeps only virtual controllers, and `QOR_GAMEPADS=off`
 none. Every suite runs with virtual ones, so a controller on the machine never
-joins in: QOR OS's own through `tests/CMakeLists.txt`, QQ's and ARQADE's built
-with `products/qq/tests/virtualpads.cpp`. `--screenshot`, `--benchmark` and
+joins in, through `tests/CMakeLists.txt`. `--screenshot`, `--benchmark` and
 `--script` runs set it too. `QT_LOGGING_RULES="qor.input.*=true"` logs what the
 backends find; a scan's list of every HID device is off unless that asks for
 it.

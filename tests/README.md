@@ -5,8 +5,7 @@ safe diagnostics and refusal of linked, oversized or malformed tracked inputs.
 It also checks the current tracked tree against the domain policy.
 
 Selected suite entry points follow, not an exhaustive test inventory or pass
-report. `tests/CMakeLists.txt` registers the root CTest suites; product CMake
-files register their own. Python tooling tests are in `tests/tools/` and run
+report. `tests/CMakeLists.txt` registers the root CTest suites. Python tooling tests are in `tests/tools/` and run
 through `unittest` discovery. See [CI.md](../docs/CI.md) for configured gates
 and [OWNER.md](../OWNER.md) for evidence and tests not run.
 
@@ -16,15 +15,12 @@ token escalation, credential persistence, rejected writes and readback drift.
 It uses fake API responses; no test changes a real repository or exposes response
 values. Run with `python -m unittest discover -s tests/tools -p test_github_policy.py -v`.
 
-`tests/tools/test_developer.py` validates the real developer catalogue and tests
-the offline CLI from another directory with isolated Python. It covers JSON and
-human output, malformed/oversized metadata, control characters, traversal,
-symlinks/junctions, missing files and misleading or mutable upstream URLs.
-Fixtures confirm that linked source contents are never opened and no tool or
-network connection is started. Run with
-`python -m unittest discover -s tests/tools -p test_developer.py -v`.
-The existing hosted Lint job discovers this suite automatically; upstream content
-and real runtime integrations still need their own acceptance tests.
+The suites of the parts set aside by
+[QOR-0030](../docs/decisions/QOR-0030-bare-metal-first.md), Qonsole
+(`tests/qonsole/`), Q Pi (`tests/pi/`, `tests/tools/test_pi_*.py`), the SDK's
+catalogue (`tests/tools/test_developer.py`) and the products' own suites, are
+kept whole at the tag `parked/2026-12-18`, with the paragraphs that described
+them.
 
 | Suite | Path | Framework | Notes |
 |-------|------|-----------|-------|
@@ -71,22 +67,13 @@ signed demonstration fixtures. The initial 25/27 result and four failing Store
 cases are preserved. Hardening passes 42 programs, ARM64/16-KiB layout checks
 pass 44 linked files, and QML lint has zero warnings. The fixture generator's
 ARM64 regression fails before the correction; all 15 generator tests and three
-affected Windows Store/Library suites pass afterward. QQ's complete `tst_scene`
-and `tst_playerwall` suites pass 56 and three Qt Test results, including setup/
-cleanup, without failures/skips. These are isolated software checks, with the
-Rust dependency warning, full product/sanitizer and hardware gates still open.
-Receipts: `build/development-2026-11-13/session-02/`.
+affected Windows Store/Library suites pass afterward. The same session's QQ
+results are in this file at the tag `parked/2026-12-18`. These are isolated
+software checks, with the Rust dependency warning, sanitizer and hardware gates
+still open. Receipts: `build/development-2026-11-13/session-02/`.
 
-The next native check passes all seven non-windowed QQ launcher-protocol cases
-in `tst_publish` (nine Qt Test results including setup/cleanup), without failures
-or skips. It covers handshake identity, commit-before-publication ordering,
-decline/refused handshake, split/coalesced frames, oversized-frame refusal and
-disconnect. The launcher is a local stand-in; nothing is published to a service.
-The source snapshot and committed Store overlay were verified before the cached
-binary ran; the initial stale-manifest refusal is retained. The binary passes
-ARM64/16-KiB layout inspection. This does not cover the two windowed publication
-cases or the full creator/player journey. Receipts:
-`build/development-2026-11-13/session-03/native-qq-protocol-20261113-attempt2/`.
+The 13 November native QQ launcher-protocol results (`tst_publish`) are in this
+file at the tag `parked/2026-12-18`; QQ is set aside by QOR-0030.
 
 `tests/tools/test_prism_benchmark.py` runs the actual gate's embedded Python
 evaluator with inert metadata and directly tests its shared production validator.
@@ -115,15 +102,8 @@ Failures, correction and results remain in
 `build/q-pi-connect-2026-11-12/session-01/`. No production behavior or timeout
 changed; the core, full products and real graphics/device gates remain separate.
 
-The separate QQ native preset also builds Studio, Player and its test programs
-without warnings; all 16 programs pass hardening and ARM64/16-KiB layout checks.
-Only six non-rendering cases were executed: number formatting, player material
-bindings, tile-map geometry, and three fake-launcher protocol cases. Both selected
-executables report five passes including setup/cleanup, zero failures/skips.
-Private HOME/XDG/TMP, virtual controllers and inaccessible audio/D-Bus sockets
-keep them away from the desktop. Renderer expectations are not overridden. This
-is neither the complete QQ test preset nor physical graphics/product acceptance.
-Exact commands and logs: `build/q-pi-connect-2026-11-12/session-01/native-qq-20261112/`.
+The 12 November QQ native-preset results are in this file at the tag
+`parked/2026-12-18`.
 
 The earlier Windows/WSL Prism continuation fixed a CMake import-scope failure in the new test
 target. Release configuration/generation succeeded and the extracted production
@@ -146,24 +126,9 @@ The later authorised resource review in
 worker scope stopped at 2,869 MiB before admission. No compiler or test ran;
 the observer-resident check and portable research tests are not Prism runtime proof.
 
-`pi/CMakeLists.txt` is the small native ARM64 Core/Test entry point for the
-existing `tst_prismoptions` and `tst_prismoptions_device` parser suites. It uses
-the real Prism source; neither test launches Prism or simulated services.
-Release and sanitizer presets retain the native kit gate and hardening. Run
-only through the [guarded native sequence](../image/README.md#native-qor-application-build).
-On 12 November both native configurations built and passed 23 Qt Test results
-each, with no failures/skips; all four programs passed hardening. These parser
-smokes are separate from the later real-compositor run. The two `test_pi_build.py`
-checks cover preset syntax and wrong-host refusal (including direct `-S`), not
-compilation. Their older Windows results remain distinct from native execution.
-
-Q Pi's `test_pi_*.py` suites exercise portable metadata, ELF, preflight and
-headless receipt/connection-plan behavior. ELF/payload fixtures include hostile
-GNU version-label chains and exact per-provider label agreement; they do not
-contain real Qt code or prove symbol ABI compatibility. These suites do not execute a Pi image or
-establish native ARM64, real Wi-Fi/SSH or hardware acceptance. Follow the
-[native qualification sequence](../image/README.md#native-qor-application-build)
-for those separate gates; preserve the existing heavy-job lock/resource guards.
+The Q Pi native component entry point (`tests/pi/`), its 12 November parser
+results and the `test_pi_*.py` suites are set aside with Q Pi; their text is in
+this file at the tag `parked/2026-12-18`.
 
 `test_heavy.py` separates portable policy/supervision mocks from Linux-only
 temporary-file/process fixtures (flock, descriptor inheritance, subreaper,

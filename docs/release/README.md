@@ -7,9 +7,10 @@ file, for the owner and their advisers. It is research, not legal advice.*
 
 The dated research and drafts below are preserved, not revalidated legal/vendor
 facts or authority to send correspondence, purchase or provision anything. Use
-the [roadmap's release gates](../ROADMAP.md#release-gates) for current status and
-the [Q Pi kit questions](../../image/README.md#commercial-qt-kit-and-dependency-acceptance)
-for the later ARM64 preparation. This audit did not inspect licence certificates,
+the [roadmap's release gates](../ROADMAP.md#release-gates) for current status. The
+Q Pi kit questions for the later ARM64 preparation are set aside with Q Pi by
+[QOR-0030](../decisions/QOR-0030-bare-metal-first.md) and kept in
+`image/README.md` at the tag `parked/2026-12-18`. This audit did not inspect licence certificates,
 keys, accounts or live upstream services.
 
 [QOR-0008](../decisions/QOR-0008-before-a-public-release.md) decision 1 says

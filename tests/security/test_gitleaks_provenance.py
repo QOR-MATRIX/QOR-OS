@@ -13,13 +13,31 @@ LOCK = Path("image/pi/kernel-wait-bo/builder-lock.json")
 SCANNER = None
 
 
+def locked_manifest():
+    """The lock as the tree holds it, or, since Q Pi was set aside (QOR-0030), as the history last held it.
+
+    The history scan still reads that file in every commit that had it, so its exception is still exercised.
+    """
+    if (ROOT / LOCK).is_file():
+        return (ROOT / LOCK).read_text(encoding="utf-8")
+    git = ["git", "-C", str(ROOT)]
+    # The last commit that touched it: the one that removed it, or, before that is committed, the last one that had it.
+    last = subprocess.run([*git, "rev-list", "-1", "HEAD", "--", LOCK.as_posix()], capture_output=True, text=True,
+                          timeout=30, check=True).stdout.strip()
+    for commit in (last, f"{last}^") if last else ():
+        shown = subprocess.run([*git, "show", f"{commit}:{LOCK.as_posix()}"], capture_output=True, text=True, timeout=30)
+        if shown.returncode == 0:
+            return shown.stdout
+    raise RuntimeError("The lock is neither in the tree nor in its history")
+
+
 class PublicArchiveBounds(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         result = subprocess.run([SCANNER, "version"], capture_output=True, text=True, timeout=10, check=True)
         if result.stdout.strip() != "8.30.1":
             raise RuntimeError("Use the Security workflow's pinned gitleaks version")
-        cls.manifest = json.loads((ROOT / LOCK).read_text(encoding="utf-8"))
+        cls.manifest = json.loads(locked_manifest())
         records = [p for p in cls.manifest["packages"] if p["Package"] == "pass" + "wd"]
         if len(records) != 1:
             raise RuntimeError("Expected one public archive record")

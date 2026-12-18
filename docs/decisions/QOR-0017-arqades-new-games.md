@@ -1,6 +1,7 @@
 # QOR-0017: ARQADE's new games, rewarded from the start, big ones first
 
-- **Status:** Accepted
+- **Status:** Accepted; the games and their shared rules set aside from 18 December 2026 by
+  [QOR-0030](QOR-0030-bare-metal-first.md)
 - **Date:** 2026-10-30
 - **Deciders:** the owner, who asked for "a number of games to our arsenal in
   Arqade. Mario style platformer games. 3D RPG games, MMORPG. Racing. Pixel

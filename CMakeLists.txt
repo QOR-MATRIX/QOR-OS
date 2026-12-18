@@ -1,9 +1,10 @@
 # QOR OS — top-level build
 #
 # Builds the Lumen kit, the simulated system services, the Prism shell, the
-# first-party apps, the developer tools and the link to the QOR core. The
-# products from demiurge-chain (products/, tools/qor-media/) keep their own
-# builds: tools/dev/products.ps1. See docs/BUILDING.md.
+# first-party apps, the developer tools and the link to the QOR core. QQ,
+# ARQADE, QOR Media, Qonsole, Q Pi and the SDK are set aside while the
+# operating system boots on bare metal (QOR-0030, tag parked/2026-12-18).
+# See docs/BUILDING.md.
 #
 # Names follow QOR-0009: QOR OS in prose, qor-os for this project, qor in code
 # (qor:: namespace, qor_* targets, qor-* programs), QOR.* QML modules and
@@ -125,11 +126,6 @@ endif()
 add_subdirectory(prism)
 if(QOR_PRISM_LOCAL_LOGIN AND NOT TARGET prism)
     message(FATAL_ERROR "Local login requires the device Prism compositor target")
-endif()
-
-option(QOR_BUILD_SDK_EXAMPLE "Build the in-tree Hello Lumen starter" OFF)
-if(QOR_BUILD_SDK_EXAMPLE)
-    add_subdirectory(sdk/templates/qor-app)
 endif()
 
 if(QOR_BUILD_CORE)

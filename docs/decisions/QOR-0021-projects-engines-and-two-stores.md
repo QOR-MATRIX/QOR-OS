@@ -1,6 +1,7 @@
 # QOR-0021: Projects, engines and two stores
 
-- **Status:** Accepted
+- **Status:** Accepted; project workspaces, the engines' adapters and the two stores' publishing wait
+  with the parts they need, by [QOR-0030](QOR-0030-bare-metal-first.md)
 - **Date:** 2026-11-01
 - **Deciders:** the owner, in their engineering brief of 1 November 2026 and their next-actions direction of the same day,
   which revised this record before it landed. Where they leave the way to the assistant as lead engineer, the way is the

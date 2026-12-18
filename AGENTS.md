@@ -40,6 +40,12 @@ in that list is not current.
 ## 3. Scope and boundaries
 
 - **This repository** is QOR OS: everything that runs on the device.
+- **Bare metal first** ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
+  The working tree holds only what QOR OS needs to boot and run natively on
+  bare metal. QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK are set aside,
+  whole, at the tag `parked/2026-12-18`. Don't restore or extend any of them
+  without a later record; one comes back with its build, CI, tests and
+  documents in the same change.
 - **Host resource isolation:** QOR OS and Q Pi do not depend on unrelated
   projects or manage their services. Use the existing QOR heavy-job lock and
   `tools/image/vm_resources.py`; if resources are insufficient, stop the QOR
@@ -47,24 +53,17 @@ in that list is not current.
   project's services as a QOR build prerequisite. Preserve QOR build and test
   evidence under `build/`. Retired cross-project service wrappers and their
   bookkeeping are removed; do not restore or rerun them.
-- **The products** are developed here since 29 October 2026
-  ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md)):
-  QQ (`products/qq/`), ARQADE's app and games (`products/arqade/qt/`,
-  `products/arqade/games/`) and QOR Media (`tools/qor-media/`).
-  - Their files from demiurge-chain, listed in
-    [`LICENSES/from-demiurge-chain.txt`](LICENSES/from-demiurge-chain.txt),
-    stay under Apache-2.0. Keep their notices, and mark one changed here with
-    a `Changed for QOR OS:` comment near its top.
-  - A file added to them is QOR OS's and carries its SPDX header.
-  - They keep their own form. The format checks skip them on purpose; don't
-    reformat them.
+- **Files from demiurge-chain**, listed in
+  [`LICENSES/from-demiurge-chain.txt`](LICENSES/from-demiurge-chain.txt) (now
+  only the Ember Climb sample the Store's tests install), stay under
+  Apache-2.0. Keep their notices, and mark one changed here with a
+  `Changed for QOR OS:` comment near its top. While the products are set aside,
+  the rules for their paths ([QOR-0015](docs/decisions/QOR-0015-the-products-are-developed-here.md))
+  wait with them.
 - **Shared with demiurge-chain**, under Apache-2.0, and changed only as
-  [`docs/UPSTREAM.md`](docs/UPSTREAM.md) says:
-  - **ARQADE's rules**: each game's `logic/rules.mjs` and the arenas'
-    `logic/arena.mjs`. ARQADE's server judges runs by the same files, so they
-    stay identical there, and a change is made in both at once.
-  - **Carried code**: `products/arqade/tests/fixtures/` (the runs both sides
-    replay) and `docs/design/tokens.json`, still pulled from upstream.
+  [`docs/UPSTREAM.md`](docs/UPSTREAM.md) says: `docs/design/tokens.json`,
+  still copied from upstream. ARQADE's rules and run fixtures are not carried
+  while ARQADE is set aside; demiurge-chain's copies are the only ones.
 - **The QOR core** (keys, profiles, amounts, the chain client) is built from
   demiurge-chain at a pinned commit and is never copied here
   ([QOR-0003](docs/decisions/QOR-0003-the-qor-core-at-a-pinned-commit.md)).
@@ -178,7 +177,6 @@ QTOS's practice, which QOR OS keeps:
   - `all_qmllint` reports zero warnings;
   - `pre-commit run --all-files` is clean (clang-format 20.1.8, generated
     tokens, SPDX headers, no secrets);
-  - for the products, `tools/dev/products.ps1` passes;
   - a change to code that reads what something else hands it (a file, a socket,
     a game, a Wayland client, a device) is run under the `linux-asan` preset, and
     its hostile input has a test.

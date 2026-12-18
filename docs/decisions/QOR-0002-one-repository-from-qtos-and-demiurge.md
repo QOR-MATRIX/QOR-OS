@@ -83,7 +83,7 @@ are developed in demiurge-chain, under its rules and CI.
   their own: QQ 27, ARQADE's app 13, its games 8, its fixtures 5, QOR Media 14.
   Each arrives through one merge commit that names the upstream commit.
 - The carried products build here with their own scripts
-  ([`tools/dev/products.ps1`](../../tools/dev/products.ps1)). Windows CI runs
+  (`tools/dev/products.ps1`, set aside by [QOR-0030](QOR-0030-bare-metal-first.md)). Windows CI runs
   their suites. The Linux build is Phase 1 work.
 - The lint, header and formatting checks skip the carried paths, so they stay
   byte-for-byte mergeable with upstream.

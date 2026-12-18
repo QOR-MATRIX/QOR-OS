@@ -5,6 +5,12 @@ the measured baseline, how to measure, and the techniques that keep the
 shell fast. Early measurements use QTOS's shell; later entries state the QOR OS
 change and environment measured.
 
+Entries about QQ, QQ Studio's agent, the Q Pi edition and its kernel are dated
+evidence about parts set aside on 18 December 2026
+([QOR-0030](decisions/QOR-0030-bare-metal-first.md)). They stay here as history;
+the files, presets and procedures they name (for example `image/pi/`) are at the
+tag `parked/2026-12-18`, not in the working tree.
+
 ## Budgets
 
 From [VISION.md §12](../VISION.md#12-performance-budgets-targets-on-the-reference-laptop).
@@ -1904,7 +1910,7 @@ There is no measured performance improvement from this preparation.
 The boot inventory finds a separate recovery issue: normal `kernel_2712.img`
 and `initramfs_2712` match installed 6.18.60 files, while 6.18.50 remains running.
 Both older image/initrd files remain under `/boot`, but their presence is not a
-verified recovery boot. The [rollback plan](../image/README.md#pi-kernel-wait-bo-backport-review)
+verified recovery boot. The [rollback plan](../image/README.md#pi-kernel-wait_bo-backport-review)
 requires a known recovery path before any candidate installation or reboot.
 No boot/system file, module, original QOR source/binary/image or prior seal is
 changed. The independent llvmpipe failure and 97 image outliers remain open.
