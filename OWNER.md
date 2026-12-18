@@ -1,8 +1,8 @@
 # Where QOR OS stands
 
 For Andrew, 18 December 2026. This session started from your newest branch,
-`review/prism-web-20261127` (commit `b6b446e`). It made `os/bare-metal`, which
-is not committed, pushed or merged yet.
+`review/prism-web-20261127` (commit `b6b446e`). Its work is on the branch
+`os/bare-metal`, pushed to GitHub on 18 December 2026 but not merged into `main`.
 
 **Bare metal first ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).**
 At your direction, the working tree is now only the operating system: Prism (the
@@ -12,7 +12,7 @@ apps, setup and the installer, the image recipe and the link to the QOR core.
 
 **Set aside, nothing lost.** 661 files left the tree: QQ, ARQADE and its games,
 QOR Media, Qonsole, Q Pi, the SDK and the products' scripts. All of them are
-kept whole at the git tag `parked/2026-12-18` and the branch
+kept whole, on GitHub too, at the git tag `parked/2026-12-18` and the branch
 `parked/full-tree-2026-12-18`. Qonsole's unsaved Create/edit/Play/Back prototype
 was committed first, at the tag `parked/2026-12-18-qonsole-prototype`. A part
 comes back by a later record.
@@ -40,6 +40,7 @@ The educational agreement installed with Qt limits use to education, on one
 computer, with nothing passed to anyone else. A record correcting this is the
 next decision.
 
-**Next.** Run the full build and tests. Then commit, and review it with you.
+**Next.** Run the full build and tests, then review the branch with you before
+it goes into `main`.
 Then comes the next boot gate: the private PC installer opens Prism under the
 account made at setup ([image guide](image/README.md#pc-alpha-installer-and-system-updates-acceptance)).
