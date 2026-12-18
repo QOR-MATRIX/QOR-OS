@@ -23,9 +23,19 @@ normal Release candidate builds and passes the public Windows keyboard/focus
 flow. Default-off registration diagnostics now observe the process's own gamepad
 usage/window and active-gate states. Reported flags 0 differ from requested
 DEVNOTIFY 8192, so exact-flag matching stays false. Notification semantics,
-actual controller delivery and physical retest remain unverified. The owner's Cross failure in the
-preserved old EXE remains open. Keyboard/visible evidence stays separate from
+actual controller delivery and physical retest remain unverified by automation.
+The owner reports Cross/sample and Circle/Home working on the later preserved
+`afe47030...99a1` observation EXE only; the earlier `b474280e...` failure remains
+historical evidence. Keyboard/visible evidence stays separate from
 controller, full lifecycle, clean-PC and console acceptance.
+The launcher now embeds `PrototypeLevel.qml`: one original session-only grid,
+interior obstacle editing and collision-based play through the same action
+router. It preserves Play/Create focus on Back, labels both modes Prototype,
+and connects to no Studio process or service. The separate helpers-OFF Windows
+EXE passes actual public keyboard flow; QML/C++ fixtures prove edited collision
+and exact QObject focus restoration. Physical input on this new EXE and genuine
+QQ Studio integration are unrun. See `apps/qonsole/README.md` for its fingerprint
+and scoped evidence.
 This small source entry point complements the premium C++/Qt stack. Shared
 services/apps/data/interfaces and parity across editions remain the goal; the
 [canonical capability matrix](ROADMAP.md#alongside-the-phases--qonsole-device-edition)

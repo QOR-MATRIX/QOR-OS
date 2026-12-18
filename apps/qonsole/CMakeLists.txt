@@ -24,7 +24,7 @@ qt_add_qml_module(qor-qonsole
     RESOURCE_PREFIX /qt/qml
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/QOR/Qonsole"
     NO_CACHEGEN
-    QML_FILES Main.qml Launcher.qml
+    QML_FILES Main.qml Launcher.qml PrototypeLevel.qml
 )
 
 if(QOR_QONSOLE_VERIFICATION)

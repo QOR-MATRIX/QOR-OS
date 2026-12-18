@@ -3,6 +3,7 @@
 #include "controlleractions.h"
 #include "controllerregistration.h"
 
+#include <QtQml/QJSValue>
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickItem>
@@ -62,6 +63,51 @@ class QonsoleControllerTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void controllerActionsEditAndPlayThePrototypeWithExactBackFocus()
+    {
+        LauncherView view;
+        QQuickItem *launcher = view.item();
+        QVERIFY2(launcher, qPrintable(view.component.errorString()));
+        QQuickItem *home = nullptr;
+        QTRY_VERIFY((home = findItem(launcher, QStringLiteral("openSample"))) != nullptr);
+        QTRY_VERIFY(home->hasActiveFocus());
+        ControllerActions actions;
+        const auto pulse = [&](Button button) {
+            actions.update(0, true);
+            return dispatchControllerAction(launcher, actions.update(bit(button), true));
+        };
+        QVERIFY(pulse(Button::DPadRight));
+        QVERIFY(pulse(Button::DPadRight));
+        auto *create = findItem(launcher, QStringLiteral("createPrototype"));
+        QVERIFY(create && create->hasActiveFocus());
+        QVERIFY(pulse(Button::South));
+        QCOMPARE(launcher->property("page").toString(), QStringLiteral("create"));
+        auto *level = findItem(launcher, QStringLiteral("prototypeLevel"));
+        QVERIFY(level);
+        const auto wall = [&] { return level->property("walls").value<QJSValue>().property(10).toInt(); };
+        QCOMPARE(wall(), 1);
+        QVERIFY(!dispatchControllerAction(launcher, actions.update(bit(Button::South), true)));
+        QCOMPARE(wall(), 1); // Holding the Home confirm must not edit the new page.
+        QVERIFY(pulse(Button::South));
+        QCOMPARE(wall(), 0);
+        for (int i = 0; i < 4; ++i)
+            QVERIFY(pulse(Button::DPadDown));
+        auto *play = findItem(launcher, QStringLiteral("prototypePlayButton"));
+        QVERIFY(play && play->hasActiveFocus());
+        QVERIFY(pulse(Button::South));
+        QCOMPARE(level->property("mode").toString(), QStringLiteral("play"));
+        for (int i = 0; i < 4; ++i)
+            QVERIFY(pulse(Button::DPadRight));
+        QCOMPARE(level->property("won").toBool(), true);
+        QVERIFY(pulse(Button::East));
+        QCOMPARE(findItem(launcher, QStringLiteral("prototypePlayButton")), play);
+        QVERIFY(play->hasActiveFocus());
+        QVERIFY(pulse(Button::East));
+        QCOMPARE(launcher->property("page").toString(), QStringLiteral("home"));
+        QCOMPARE(findItem(launcher, QStringLiteral("createPrototype")), create);
+        QVERIFY(create->hasActiveFocus());
+    }
+
     void exactRegistrationAndUnrelatedUsages()
     {
         const ControllerRegistration request { 1, 5, 0x2000, 123 };

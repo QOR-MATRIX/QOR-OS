@@ -27,10 +27,13 @@ FocusScope {
             if (action === "left" || action === "up")
                 homeIndex = Math.max(0, homeIndex - 1);
             else if (action === "right" || action === "down")
-                homeIndex = Math.min(1, homeIndex + 1);
+                homeIndex = Math.min(2, homeIndex + 1);
             else if (action === "confirm") {
                 if (homeIndex === 1) {
                     quitRequested();
+                } else if (homeIndex === 2) {
+                    page = "create";
+                    prototypeLevel.openEditor();
                 } else {
                     page = "sample";
                     sample.forceActiveFocus(Qt.OtherFocusReason);
@@ -42,6 +45,8 @@ FocusScope {
             focusHome();
             return true;
         }
+        if (page === "create")
+            return prototypeLevel.dispatch(action);
         if (action === "back") {
             page = "home";
             focusHome();
@@ -99,7 +104,8 @@ FocusScope {
             font.pixelSize: 32
         }
         Text {
-            text: launcher.page === "home" ? qsTr("Home") : qsTr("Local sample")
+            text: launcher.page === "home" ? qsTr("Home") : launcher.page === "sample" ? qsTr("Local sample")
+                : prototypeLevel.mode === "edit" ? qsTr("Create · Prototype") : qsTr("Play · Prototype")
             textFormat: Text.PlainText
             color: "#b9b6cc"
             font.pixelSize: 20
@@ -111,13 +117,13 @@ FocusScope {
         visible: launcher.page === "home"
         Repeater {
             id: choices
-            model: [qsTr("Open sample"), qsTr("Exit")]
+            model: [qsTr("Open sample"), qsTr("Exit"), qsTr("Create · Prototype")]
             delegate: Rectangle {
                 id: card
                 required property int index
                 required property string modelData
-                objectName: index === 0 ? "openSample" : "exitLauncher"
-                width: 264
+                objectName: index === 0 ? "openSample" : index === 1 ? "exitLauncher" : "createPrototype"
+                width: Math.min(264, (launcher.width - 144) / 3)
                 height: 184
                 radius: 20
                 color: activeFocus ? "#302744" : "#171922"
@@ -133,6 +139,9 @@ FocusScope {
                 onActiveFocusChanged: if (activeFocus) launcher.homeIndex = index
                 Text {
                     anchors.centerIn: parent
+                    width: parent.width - 24
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
                     text: card.modelData
                     textFormat: Text.PlainText
                     color: "#f4f4fa"
@@ -173,10 +182,20 @@ FocusScope {
             color: launcher.interactions % 2 ? "#7ee0bd" : "#c9b4ff"
         }
     }
+    PrototypeLevel {
+        id: prototypeLevel
+        anchors.fill: parent
+        visible: launcher.page === "create"
+        onExitRequested: {
+            launcher.page = "home";
+            launcher.focusHome();
+        }
+    }
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 36
+        visible: launcher.page !== "create"
         text: launcher.page === "home"
             ? qsTr("Arrows · Move     Enter · Confirm     Esc · Back")
             : qsTr("Arrows · Move tile     Enter · Change colour     Esc · Home")

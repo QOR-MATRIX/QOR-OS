@@ -9,6 +9,16 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- **Add one controller-action Qonsole Create/Play Prototype.** One original
+  session-only level lets the player toggle an interior obstacle and play those
+  edits with collision. Play/Back restores the same Play and Create controls;
+  existing sample/startup, keyboard and controller edge routing remain covered.
+  Seventeen QML and fifteen C++ Qt results, module lint and two-program hardening
+  pass. A separate helpers-OFF Release EXE passes visible ordinary Windows-key
+  navigation from an empty cwd. This is not native QQ Studio integration or
+  physical-controller, Linux, console or Release acceptance. The older running
+  observation app and prior binaries remain preserved.
+
 - **Observe the running Qonsole input registration without controller emulation.**
   An opt-in child-only diagnostic reads the process's own Raw Input registrations
   and focus gate at startup/focus changes, with no timer or device output.

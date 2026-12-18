@@ -43,6 +43,11 @@ Item {
             compare(launcher.homeIndex, 1);
             verify(findChild(launcher, "exitLauncher").activeFocus);
             keyClick(Qt.Key_Down);
+            compare(launcher.homeIndex, 2);
+            verify(findChild(launcher, "createPrototype").activeFocus);
+            keyClick(Qt.Key_Down);
+            compare(launcher.homeIndex, 2);
+            keyClick(Qt.Key_Up);
             compare(launcher.homeIndex, 1);
             keyClick(Qt.Key_Up);
             compare(launcher.homeIndex, 0);

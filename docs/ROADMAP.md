@@ -16,14 +16,18 @@ products ([UPSTREAM.md](UPSTREAM.md)).
 
 ## The order of work
 
-**Current execution scope, 20 November 2026:** the working
+**Current execution scope, 21 November 2026:** the working
 [standalone Windows Qonsole slice](#alongside-the-phases--qonsole-device-edition),
 normal Release executable and read-only runtime dependency preview are recorded
 here. A private two-placement relocation retry passes on this developer host;
 only isolated test copies exist. A separate helpers-OFF controller candidate now
 builds and passes public Windows keyboard/focus checks. Opt-in in-process
 readback now observes the gamepad usage/window, with a flags-0 versus requested
-8192 mismatch retained as unresolved; physical input remains unverified. The Pi image contract helper is an unwired
+8192 mismatch retained as unresolved. The owner reports Cross/sample and
+Circle/Home working only on the older `afe47030...99a1` observation EXE. The new
+one-level Create/edit/Play/Back **Prototype** passes synthetic action/Qt tests and
+ordinary Windows keyboard flow in a separate helpers-OFF executable; native
+Studio integration and physical input on that binary are unrun. The Pi image contract helper is an unwired
 synthetic draft, with no production profile or image acceptance. Next qualify the
 candidate's native input evidence; clean-Windows and distribution prerequisites
 remain separate. Preserve the premium
@@ -1486,6 +1490,30 @@ full scope. Account/authentication integration and QPi remain on hold as above.
   flag/notification and USB/hot-plug qualification are not passed. Physical input
   was neither requested nor emulated. Existing baselines remain intact.
   Receipt: `build/development-2026-11-20/session-08/`.
+  Subsequent owner-reported physical Cross/sample and Circle/Home success applies
+  only to that observation EXE (`afe47030...99a1`), not later binaries. D-pad,
+  held/inactive/reconnect qualification and the flag discrepancy remain open.
+- [x] **One-box Windows Create/Play Prototype, 21 November.** Extend the existing
+  standalone launcher with one original session-only 7 × 5 level; toggle an
+  interior wall and play the same edited collision data. Start/goal/border are
+  fixed. Reuse semantic controller routing, retain initial Open sample/Exit
+  order, and restore the exact Play control then Create card on Back. Both modes
+  visibly say Prototype; native QQ Studio is separate and was not exercised.
+  On base `3a6829b` plus fingerprinted uncommitted inputs, the separate normal
+  Release/helpers-OFF `build/qonsole-one-box-prototype/qor-qonsole.exe` has SHA-256
+  `04c2a5cc9faa1efab69d7ba3f33f239ed6c552e74859eb7e9bfd5ebb813990b2`.
+  Seventeen QML and fifteen C++ Qt results pass with no failures/skips; module
+  lint is warning-free and two programs pass hardening. The exact EXE runs from
+  empty cwd: ordinary Windows keys verify legacy sample/Back, wall removal,
+  traversing that tile to the goal, then restored Play/Create accessibility IDs
+  and exit 0. QObject identity is fixture evidence, not external UI proof.
+  Original lock, thirty-sample admission and 3,072-MiB live floor remain enforced:
+  build/check minima 4,588/4,308 MiB; separate runtime 4,995/4,465 MiB. A GUI-review
+  wait timeout before any launch is retained; the runtime slot reran no build.
+  The older observation app and all baseline binaries stay untouched. Evidence:
+  `build/development-2026-11-21/session-01/`. New physical-controller, native Studio,
+  Linux, full game/overlay, clean-PC, distribution, console and Release gates stay
+  open. This completes only the bounded Prototype, not the milestone below.
 - [ ] **First complete controller milestone: standard Linux**, separately with
   wired DualShock 4 and wired DualSense. Navigate Play/Media/Settings without a
   keyboard; launch an original game, move/interact, use the cooperative QOR overlay
@@ -1506,7 +1534,8 @@ full scope. Account/authentication integration and QPi remain on hold as above.
 | Device/capability | Current evidence | Remaining gate |
 |-------------------|------------------|----------------|
 | Windows Qonsole UI/executable | Source/ON history retained; normal Release/OFF public-key flow and two private placements pass with restored AutomationId, relative config and four native module snapshots; static preview retained | Clean-PC prerequisites/runtime; final selected dependency/notice inventory and rights; distribution staging validation; native instance identity/full launcher lifecycle |
-| Windows wired DualShock 4 / DualSense | Owner reports DS4/button-2 recognized but Cross fails in preserved b474280e standard EXE; Circle untested. DS4 reader/action source, 11 fixture results and normal helpers-OFF build/public keyboard pass; readback targets gamepad 1/5 at own window, with flags 0 versus requested 8192 unresolved; no controller emulated | Full flag/notification evidence and separately coordinated physical Cross/Circle/D-pad, inactive/held/reconnect checks; DualSense remains unqualified |
+| Windows Create/Play Prototype | One original editable level, shared collision and exact Back focus pass QML/C++ fixtures and visible public-keyboard flow in separate helpers-OFF EXE | Physical controller on this binary; genuine native Studio integration; persistence and full game/overlay lifecycle are outside this slice |
+| Windows wired DualShock 4 / DualSense | Earlier Cross failure on b474280e retained; owner reports Cross/sample and Circle/Home success only on afe47030...99a1. Current Prototype has synthetic action and keyboard evidence only; flags 0 versus requested 8192 remains unresolved; no controller emulated | New-binary physical Cross/Circle/D-pad, inactive/held/reconnect checks and full flag/notification evidence; DualSense remains unqualified |
 | Standard Linux, wired DualShock 4 | Not run for Qonsole | Complete independent controller/game/overlay milestone above |
 | Standard Linux, wired DualSense | Not run for Qonsole | Same milestone, separate evidence; no native PS5 inference |
 | PS4 / PS5 native target | Feasibility unverified; PS4 14.02 is user-reported only | Officially supported route, rights, runtime/adapters and actual target evidence |

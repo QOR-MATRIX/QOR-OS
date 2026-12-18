@@ -13,11 +13,60 @@ compiler settings and hardening; it does not configure Prism, QOR.Apps, simulate
 services, the core or product processes. The source-preview route still works.
 It is not added to the main CMake build or the shell's application registry.
 
-The Home page has Open sample and Exit, with an initial visible focus ring.
+The Home page has Open sample, Exit and Create · Prototype, with an initial
+visible focus ring on Open sample. The first two choices retain their order.
 Arrows move selection; Enter, keypad Enter or Space confirms; Escape returns
 from the local sample to the same Home choice. Back on Home stays there.
 The original geometric sample lets arrows move a tile and confirm change its
 colour. No game or external application is launched.
+
+## One-box Prototype, 21 November 2026
+
+Create opens `PrototypeLevel.qml`: one original 7 × 5 top-down level, edited and
+played inside this launcher. It is visibly labelled **Prototype**, uses only
+original inline geometry, and keeps edits in memory until the app closes. It
+does not launch or integrate native QQ Studio. The genuine Studio entry point is
+the separate `products/qq/studio` executable. Prism's current Studio record uses
+`--project` when a project is supplied; its empty protocol method creates no
+launcher channel. Neither native path ran here. The generic ProductHost protocol
+session is not evidence of Studio integration.
+
+Use D-pad/arrows to select a tile and Cross/Enter to toggle an interior obstacle.
+Start S, goal G and the border are fixed. Initially selected column 3, row 1
+blocks the direct route from S to G; removing it changes playable collision.
+Down beyond the grid focuses Play edits. Confirm starts at S using the edited
+grid; D-pad/arrows move the player. Circle/Escape from Play restores the exact
+Play control; a second Back returns Home to the exact Create card. Returning to
+Create retains the edits and cursor during this session. The existing action
+router, neutral rearming and press-edge latch are reused without changes to the
+native reader; no controller is emulated.
+
+The separate normal Release executable is
+`build/qonsole-one-box-prototype/qor-qonsole.exe`, SHA-256
+`04c2a5cc9faa1efab69d7ba3f33f239ed6c552e74859eb7e9bfd5ebb813990b2`.
+It uses the installed Qt 6.12.0 MSVC 2022 x64 kit, helpers OFF and test target ON.
+Cache and compile records exclude verification-only code. On base `3a6829b`,
+the uncommitted inputs and their hashes are recorded in
+`build/development-2026-11-21/session-01/`. Seventeen QML and fifteen C++ Qt
+results pass with no failures/skips; module qmllint has no warnings and both
+programs pass PE hardening. Fixtures exercise actual QML state/collision and
+QObject focus identity, including held-confirm suppression across Create.
+
+The exact EXE launched from an empty working directory. Ordinary external
+Windows keyboard events verified unchanged Home/sample/Back, then Create →
+remove the wall → Play through that tile to G → Back → Home. Accessibility IDs
+restore to `prototypePlayButton` and `createPrototype`; external accessibility
+does not establish QObject instance identity. Exit is 0 and cwd stays empty.
+The original coordinator and 3,072-MiB live guard stayed enforced: build/check
+admission minimum 4,588 MiB, live 4,308; separate runtime admission 4,995, live
+4,465. The first driver timed out awaiting GUI review before launch; its record
+is retained, and the fresh runtime slot did not repeat the build or tests.
+
+The owner separately reports physical DS4 Cross opening the old sample and
+Circle returning only on preserved `afe47030...99a1`. That older observation app
+remained running untouched. This Prototype has **no physical controller test**;
+reconnect/inactive-device behavior, native Studio, Linux, full game/overlay,
+clean-PC, distribution, console and Release acceptance remain unverified.
 
 `Launcher.dispatch(action)` accepts discrete `left`, `right`, `up`, `down`,
 `confirm` and `back` actions. Keyboard behavior is unchanged. The Windows host
@@ -154,8 +203,9 @@ try {
 }
 ```
 
-For this preview route, the runnable **source payload** is `Main.qml` and `Launcher.qml` in this directory,
-with their SPDX notices. Both must remain together. There are no image, sound,
+For the current preview route, the runnable **source payload** is `Main.qml`,
+`Launcher.qml` and `PrototypeLevel.qml` in this directory, with their SPDX notices.
+All three must remain together. There are no image, sound,
 network or model inputs. The source requires an existing entitled Qt 6.12 runtime
 with Qt Quick and a working GUI platform plugin; it is not a self-contained EXE
 or a redistributable Qt runtime bundle. The dedicated executable also relies on
@@ -212,7 +262,8 @@ For hidden software checks, set `QT_QPA_PLATFORM=offscreen`,
 `QT_QPA_FONTDIR=<repository>/kit/fonts` for the test process only. The last value
 uses existing OFL fonts instead of the offscreen plugin's absent default font
 directory; the licences remain beside the fonts. Inspect the actual Qt log and
-require all nine results (seven cases plus init/cleanup), with zero failures,
+require all seventeen results (seven navigation and six Prototype cases plus
+init/cleanup for both classes), with zero failures,
 skips and warnings. A process exit with empty captured stdout is insufficient.
 
 Windows Qt 6.12 verification and a bounded native Windows entry-window smoke
