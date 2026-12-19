@@ -41,6 +41,7 @@ record supersedes it, and both say so.
 | [QOR-0029](QOR-0029-qoros-info-os-website.md) | QOROS.info is the OS website. Keep its build, candidate and domain approval independent of the ecosystem homepage. | Accepted 2026-11-26 |
 | [QOR-0030](QOR-0030-bare-metal-first.md) | Bare metal first: the working tree is the operating system only; QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK set aside whole at the tag `parked/2026-12-18`; Phase 3's boot path before Phase 2; release readiness requires Prism on bare metal on a graphics card | Accepted 2026-12-18; order of work paused by QOR-0031 |
 | [QOR-0031](QOR-0031-qq-rebuilt-without-qt.md) | QQ rebuilt without Qt in the private repository `QOR-MATRIX/qq`, rules first (Rust core running ARQADE's `.mjs` rules in QuickJS, pinned Bevy drawing); QOR OS and Qt work pause; QQ keeps its own QQ-NNNN records | Accepted 2026-12-19 |
+| [QOR-0032](QOR-0032-the-qq-agents-key-stays-home.md) | One exception to the pause: QQ Studio's agent honours `QQ_ANTHROPIC_URL` only for a loopback address and `QQ_KEYCHAIN_TARGET` only for its own test keys, so neither can send the creator's key away; on `fix/qq-agent-key-settings`, not built | Accepted 2026-12-19 |
 
 ## QTOS (inherited)
 

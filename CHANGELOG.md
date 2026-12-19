@@ -9,6 +9,13 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- **One exception to the pause: QQ Studio's agent key stays home ([QOR-0032](docs/decisions/QOR-0032-the-qq-agents-key-stays-home.md)).**
+  At the owner's request, the branch `fix/qq-agent-key-settings` (from
+  `parked/full-tree-2026-12-18`) limits two test settings: `QQ_ANTHROPIC_URL` to
+  a loopback address and `QQ_KEYCHAIN_TARGET` to QQ Studio's own test keys, so
+  neither can send the creator's Anthropic key to another server. Not built or
+  run, since Qt is no longer on the machine. Builds made before it keep the gap.
+
 - **QOR OS pauses; QQ is rebuilt without Qt ([QOR-0031](docs/decisions/QOR-0031-qq-rebuilt-without-qt.md)).**
   On 19 December 2026 the owner removed Qt from the development machine over
   its licence (educational, not the commercial licence the records state), so

@@ -45,6 +45,9 @@ in that list is not current.
   over its licence. This tree, `os/bare-metal` and the `parked/*` tags are
   read-only reference for QQ, which is rebuilt without Qt in `QOR-MATRIX/qq`
   under its own rules. A later record resumes QOR OS.
+  [QOR-0032](docs/decisions/QOR-0032-the-qq-agents-key-stays-home.md) made one
+  exception, on the branch `fix/qq-agent-key-settings`: QQ Studio's agent key
+  settings. Nothing else.
 - **Bare metal first** ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
   The working tree holds only what QOR OS needs to boot and run natively on
   bare metal. QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK are set aside,
