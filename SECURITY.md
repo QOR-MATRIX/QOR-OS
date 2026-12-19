@@ -176,8 +176,10 @@ Say so if you find a way past one; these are the walls we know are low.
 - **A process running as the person can drive QQ Studio.** Its tools' pipe admits
   only that person, and has no token of its own, so any of their processes can use
   an open Studio's tools. `QQ_ANTHROPIC_URL` and `QQ_KEYCHAIN_TARGET`, which the
-  checks use, are honoured too, so whoever starts Studio can send its agent's key to
-  another https server, or have it use another credential.
+  checks use, are honoured only within bounds ([QOR-0032](https://github.com/QOR-MATRIX/QOR-OS/blob/os/bare-metal/docs/decisions/QOR-0032-the-qq-agents-key-stays-home.md)):
+  a server on this computer, by its loopback address, and QQ Studio's own test
+  keys. Whoever starts Studio cannot send its agent's key elsewhere that way, or
+  have it read another of the person's credentials.
 - **Letting the agent play its logic is one switch for the session.** Off by
   default, and it says logic runs with everything the person can reach. Once on, it
   covers all the logic the agent writes in that session, unread.

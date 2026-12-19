@@ -9,6 +9,14 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- **QQ Studio's agent no longer sends its key where the environment says**
+  ([QOR-0032](https://github.com/QOR-MATRIX/QOR-OS/blob/os/bare-metal/docs/decisions/QOR-0032-the-qq-agents-key-stays-home.md)). The one
+  exception the owner made to the pause: `QQ_ANTHROPIC_URL` is honoured only for a
+  loopback address, and `QQ_KEYCHAIN_TARGET` only for QQ Studio's own test keys,
+  so neither can send the creator's Anthropic key to another server or read
+  another credential as the key. `tst_agent` gains a check of both. Not built or
+  run: Qt is no longer on the owner's machine.
+
 - Carried the deployed Meet Prism desktop into source and added a motion-aware Aurora, accessible Shelf navigation and shared evidence styling across the OS website.
 
 - Published a shared PC Alpha evidence guide in the repository and website source. It distinguishes the historical VM welcome, the verified builder-input handoff and the outstanding installed Prism login.

@@ -15,8 +15,8 @@
 // together in one message. Rate limits and overload are waited out (as `retry-after` says, or with growing pauses); a
 // refused key, a bad request or a refusal ends the run and says why.
 //
-// QQ_ANTHROPIC_URL points it at another server (https, or http on this computer only): how the checks run it against a
-// stand-in without a key or a bill.
+// QQ_ANTHROPIC_URL points it at another server on this computer only (a loopback address): how the checks run it
+// against a stand-in without a key or a bill. Any other address is ignored (QOR-0032).
 
 #pragma once
 
@@ -81,7 +81,7 @@ public:
     /// The model, and how it works: what ADR-085 records.
     static QString model() { return QStringLiteral("claude-opus-5-5"); }
     static QString systemPrompt();
-    /// Where requests go: Anthropic's Messages API, or QQ_ANTHROPIC_URL if it is allowed (https, or http on loopback).
+    /// Where requests go: Anthropic's Messages API, or QQ_ANTHROPIC_URL if it is a loopback address (QOR-0032).
     static QUrl endpoint();
     /// At most this many answers from the model in one run.
     static constexpr int maxTurns = 60;

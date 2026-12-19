@@ -6,7 +6,8 @@
 //
 // Changed for QOR OS: the Secret Service on Linux (QOR OS's QOR-0011).
 //
-// QQ_KEYCHAIN_TARGET names another credential: how a test keeps clear of the creator's own key.
+// QQ_KEYCHAIN_TARGET names another credential, one of QQ Studio's own test keys ("QQ Studio test key 123", "QQ Studio
+// workspace test key"): how a test keeps clear of the creator's own key. Any other name is ignored (QOR-0032).
 
 #pragma once
 

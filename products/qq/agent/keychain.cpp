@@ -1,7 +1,10 @@
 // Changed for QOR OS: on Linux the key is kept in the Secret Service, over D-Bus, as the creator's own key for a
 // provider and not a QOR key (QOR OS's QOR-0011).
+// Changed for QOR OS: QQ_KEYCHAIN_TARGET names only one of QQ Studio's own test keys (QOR-0032).
 
 #include "keychain.h"
+
+#include <QRegularExpression>
 
 #ifdef Q_OS_WIN
 #define NOMINMAX
@@ -23,8 +26,13 @@ namespace qq::keychain {
 
 QString target()
 {
+    // Another credential only if it is one the checks make for themselves, so the environment cannot point the agent
+    // at another of the person's credentials and have it sent as the key (QOR-0032).
+    static const QRegularExpression testKey(QStringLiteral("\\AQQ Studio (workspace )?test key( [0-9]{1,10})?\\z"));
     const QString set = qEnvironmentVariable("QQ_KEYCHAIN_TARGET");
-    return set.isEmpty() ? QStringLiteral("QQ Studio/Anthropic API key") : set;
+    if (testKey.match(set).hasMatch())
+        return set;
+    return QStringLiteral("QQ Studio/Anthropic API key");
 }
 
 #ifdef Q_OS_WIN

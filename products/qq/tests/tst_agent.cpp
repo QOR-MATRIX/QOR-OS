@@ -8,6 +8,7 @@
 //
 // Changed for QOR OS: a warning from QQ's own QML (an undefined name, a failed binding) fails the case it happens in.
 // Changed for QOR OS: what an agent writes runs only when allowed (QOR-0018).
+// Changed for QOR OS: the settings the checks use cannot send the key away or choose another credential (QOR-0032).
 // Changed for QOR OS: drawn in software alone, what play does to bodies is waited for on the physics world's clock.
 // Changed for QOR OS: an agent writes no logic while a game of the project is being built.
 // Changed for QOR OS: supplied status and key-problem labels must remain literal text.
@@ -1200,6 +1201,55 @@ QtObject {
         QVERIFY(whoPays->property("text").toString().contains(QStringLiteral("your own Anthropic account")));
         QVERIFY(whoPays->property("text").toString().contains(QStringLiteral("does not pay")));
         s.window->setProperty("designer", QVariant::fromValue<QObject *>(nullptr));
+    }
+
+    void theSettingsTheChecksUseCannotSendTheKeyAway()
+    {
+        // QOR-0032: QQ_ANTHROPIC_URL leads only to this computer, by a loopback address, and QQ_KEYCHAIN_TARGET names
+        // only QQ Studio's own test keys. Anything else is ignored, and the real endpoint and credential are used.
+        const QUrl real(QStringLiteral("https://api.anthropic.com/v1/messages"));
+        const struct {
+            const char *set;
+            bool honoured;
+        } urls[] = {
+            {"https://elsewhere.example/v1/messages", false},
+            {"http://elsewhere.example/v1/messages", false},
+            {"https://203.0.113.9/v1/messages", false},
+            {"https://localhost/v1/messages", false},
+            {"https://someone@127.0.0.1:9/v1/messages", false},
+            {"ftp://127.0.0.1/v1/messages", false},
+            {"http://127.0.0.1.elsewhere.example/v1/messages", false},
+            {"not a url at all", false},
+            {"http://127.0.0.1:9/v1/messages", true},
+            {"https://127.0.0.1:9/v1/messages", true},
+            {"http://[::1]:9/v1/messages", true},
+        };
+        for (const auto &u : urls) {
+            qputenv("QQ_ANTHROPIC_URL", u.set);
+            const QUrl expected = u.honoured ? QUrl(QString::fromLatin1(u.set)) : real;
+            QVERIFY2(qq::DesignLoop::endpoint() == expected, u.set);
+        }
+        qunsetenv("QQ_ANTHROPIC_URL");
+        QCOMPARE(qq::DesignLoop::endpoint(), real);
+
+        const QString own = QStringLiteral("QQ Studio/Anthropic API key");
+        const struct {
+            const char *set;
+            bool honoured;
+        } targets[] = {
+            {"QQ Studio test key 4021", true},
+            {"QQ Studio workspace test key", true},
+            {"GitHub - https://api.github.com/someone", false},
+            {"Microsoft_OC1:uri=someone@example.com", false},
+            {"QQ Studio test key 4021 and more", false},
+            {"QQ Studio/Anthropic API key elsewhere", false},
+        };
+        for (const auto &t : targets) {
+            qputenv("QQ_KEYCHAIN_TARGET", t.set);
+            QVERIFY2(qq::keychain::target() == (t.honoured ? QString::fromLatin1(t.set) : own), t.set);
+        }
+        qunsetenv("QQ_KEYCHAIN_TARGET");
+        QCOMPARE(qq::keychain::target(), own);
     }
 
     void theAgentPanelAsksForAKeyThenForADescription()

@@ -1,5 +1,6 @@
 // Changed for QOR OS: the key goes to no redirect, and a looping answer stops at the limit on answers (QOR-0018).
 // Changed for QOR OS: forget(), so nothing of a run stays when the Studio changes project.
+// Changed for QOR OS: QQ_ANTHROPIC_URL leads only to this computer, so it cannot send the key away (QOR-0032).
 #include "designloop.h"
 
 #include <QHostAddress>
@@ -87,10 +88,13 @@ QUrl DesignLoop::endpoint()
     const QString set = qEnvironmentVariable("QQ_ANTHROPIC_URL");
     if (set.isEmpty())
         return fixed;
-    // Another server only if the key cannot be overheard on the way: https, or plain http to this computer.
-    const QUrl url(set);
-    const bool local = QHostAddress(url.host()).isLoopback() || url.host() == QStringLiteral("localhost");
-    if (url.scheme() == QStringLiteral("https") || (url.scheme() == QStringLiteral("http") && local))
+    // Another server only on this computer, named by its loopback address (127.x.x.x or ::1): the checks' stand-in.
+    // Any other address, a name such as "localhost" that something else could resolve, or one carrying a user is
+    // ignored, so whoever sets the environment cannot send the creator's key to a server of theirs (QOR-0032).
+    const QUrl url(set, QUrl::StrictMode);
+    const bool web = url.scheme() == QStringLiteral("https") || url.scheme() == QStringLiteral("http");
+    const QHostAddress host(url.host());
+    if (url.isValid() && web && url.userInfo().isEmpty() && !host.isNull() && host.isLoopback())
         return url;
     return fixed;
 }
