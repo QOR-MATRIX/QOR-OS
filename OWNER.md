@@ -1,46 +1,33 @@
 # Where QOR OS stands
 
-For Andrew, 18 December 2026. This session started from your newest branch,
-`review/prism-web-20261127` (commit `b6b446e`). Its work is on the branch
-`os/bare-metal`, pushed to GitHub on 18 December 2026 but not merged into `main`.
+For Andrew, 19 December 2026.
 
-**Bare metal first ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).**
-At your direction, the working tree is now only the operating system: Prism (the
-compositor, which draws every window, and the shell), Lumen and QOR Kit (the look
-and its controls), the services, input, audio, the Store's engine, the system
-apps, setup and the installer, the image recipe and the link to the QOR core.
+**QOR OS is paused ([QOR-0031](docs/decisions/QOR-0031-qq-rebuilt-without-qt.md)).**
+You told me your Qt licence is educational, then removed Qt from this machine
+because of its licence terms. Every C++ and QML part of QOR OS needs Qt, so
+nothing here can be built or tested. Until a later record resumes it, no work
+is done on QOR OS, and this tree is reference only.
 
-**Set aside, nothing lost.** 661 files left the tree: QQ, ARQADE and its games,
-QOR Media, Qonsole, Q Pi, the SDK and the products' scripts. All of them are
-kept whole, on GitHub too, at the git tag `parked/2026-12-18` and the branch
-`parked/full-tree-2026-12-18`. Qonsole's unsaved Create/edit/Play/Back prototype
-was committed first, at the tag `parked/2026-12-18-qonsole-prototype`. A part
-comes back by a later record.
+**Work moved to QQ.** QQ, the QOR Engine, is being rebuilt without Qt in a new
+private repository, `QOR-MATRIX/qq`, keeping its name. It starts from ARQADE's
+eight games' rules, which are plain JavaScript with no Qt, plus their tests,
+recorded runs and art tools. Its own `OWNER.md` says where it stands.
 
-**What changed with it.** CI (the automatic build and test runs) no longer has
-product steps. A release now also needs Prism run on bare metal on a real
-graphics card, so the bar for a release is not lower than before. The Store's
-tests keep their sample game, which moved into the Store's test fixtures. The
-roadmap now puts booting (Phase 3) before identity and keys (Phase 2).
+**Where the OS work is kept.** On the branch `os/bare-metal` (on GitHub, not
+merged into `main`). That branch strips the tree to what boots on bare metal
+(QOR-0030). Everything set aside on 18 December is at the tag
+`parked/2026-12-18` and the branch `parked/full-tree-2026-12-18`. Qonsole's
+prototype is at the tag `parked/2026-12-18-qonsole-prototype`. Nothing is
+deleted.
 
-**Checked this session.** The Windows build configures (CMake). Every pre-commit
-check passes, and every Markdown link outside `site/` resolves. The Python tool
-tests pass, with the Store's own tests, apart from one failure that was already
-on the branch: the GitHub policy test expects 4 workflows and finds 6, since the
-website added two. In one full run, isolated-VM tests failed on a machine short
-of memory; run alone, they pass.
+**Never checked on `os/bare-metal`.** The full C++ build and its test suites.
+Memory was short on 18 December. Qt was gone by the next try.
 
-**Not done yet.** The full C++ build and its test suites haven't run. Free memory
-was 1.6 to 2.6 GB, below the project's 3 GB floor for heavy jobs, so they wait
-until memory is free.
+**Open for when QOR OS resumes.** Which Qt route it takes: a commercial
+licence, open-source Qt (Prism's compositor module would put Prism under the
+GPL), or none. Several records still call the licence commercial
+(QTOS-0004, `AGENTS.md` §7, `docs/release/QT.md`); a later record corrects
+them.
 
-**Qt licence.** You told me your Qt licence is educational. The repository's
-records still say commercial (QTOS-0004, AGENTS.md §7, `docs/release/QT.md`).
-The educational agreement installed with Qt limits use to education, on one
-computer, with nothing passed to anyone else. A record correcting this is the
-next decision.
-
-**Next.** Run the full build and tests, then review the branch with you before
-it goes into `main`.
-Then comes the next boot gate: the private PC installer opens Prism under the
-account made at setup ([image guide](image/README.md#pc-alpha-installer-and-system-updates-acceptance)).
+**Note.** GitHub shows QOR-OS as a public repository; QQ's repository is
+private.

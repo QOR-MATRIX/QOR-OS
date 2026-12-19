@@ -40,6 +40,11 @@ in that list is not current.
 ## 3. Scope and boundaries
 
 - **This repository** is QOR OS: everything that runs on the device.
+- **Paused** ([QOR-0031](docs/decisions/QOR-0031-qq-rebuilt-without-qt.md)). From
+  19 December 2026 no work is done on QOR OS or with Qt: the owner removed Qt
+  over its licence. This tree, `os/bare-metal` and the `parked/*` tags are
+  read-only reference for QQ, which is rebuilt without Qt in `QOR-MATRIX/qq`
+  under its own rules. A later record resumes QOR OS.
 - **Bare metal first** ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).
   The working tree holds only what QOR OS needs to boot and run natively on
   bare metal. QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK are set aside,

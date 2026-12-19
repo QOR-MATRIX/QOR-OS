@@ -1,6 +1,7 @@
 # QOR-0030: Bare metal first: the products, Qonsole, Q Pi and the SDK are set aside
 
-- **Status:** Accepted
+- **Status:** Accepted; its order of work paused from 19 December 2026 by
+  [QOR-0031](QOR-0031-qq-rebuilt-without-qt.md)
 - **Date:** 2026-12-18
 - **Deciders:** the owner
 - **Relates to:** [QOR-0005](QOR-0005-every-display-at-its-own-refresh.md),

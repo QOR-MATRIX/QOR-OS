@@ -1,6 +1,7 @@
 # QOR-0001: One rulebook and one decision log
 
-- **Status:** Accepted
+- **Status:** Accepted; decision 1 amended for QQ by [QOR-0031](QOR-0031-qq-rebuilt-without-qt.md), which gives QQ its own
+  records in its own repository
 - **Date:** 2026-10-26
 - **Deciders:** the owner
 - **Relates to:** supersedes [QTOS-0001](qtos/QTOS-0001-record-architecture-decisions.md);

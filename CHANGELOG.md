@@ -9,6 +9,16 @@ their changes since, and pulls of what is still shared, are recorded here.
 
 ## [Unreleased]
 
+- **QOR OS pauses; QQ is rebuilt without Qt ([QOR-0031](docs/decisions/QOR-0031-qq-rebuilt-without-qt.md)).**
+  On 19 December 2026 the owner removed Qt from the development machine over
+  its licence (educational, not the commercial licence the records state), so
+  nothing of QOR OS can be built. QOR OS and Qt work pause, with this tree and
+  the `parked/*` tags kept as reference. QQ keeps its name and is rebuilt rules
+  first in the new private repository `QOR-MATRIX/qq`: ARQADE's JavaScript
+  rules, tests, recorded runs and generators carry over; nothing Qt made does.
+  QQ keeps its own records (QOR-0001 amended for QQ). AGENTS.md and the
+  roadmap say the work is paused.
+
 - **Bare metal first ([QOR-0030](docs/decisions/QOR-0030-bare-metal-first.md)).**
   On 18 December 2026 the working tree became the operating system only. QQ,
   ARQADE's app, games and fixtures, QOR Media, Qonsole, Q Pi, the SDK and the

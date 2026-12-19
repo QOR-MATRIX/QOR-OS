@@ -1,5 +1,10 @@
 # Roadmap
 
+**Paused from 19 December 2026** ([QOR-0031](decisions/QOR-0031-qq-rebuilt-without-qt.md)):
+Qt was removed over its licence, and work moved to rebuilding QQ without Qt in
+`QOR-MATRIX/qq`, whose roadmap is its own. Nothing below moves until a later
+record resumes QOR OS.
+
 The only roadmap for QOR OS. Each phase ends at its **exit**, shown working,
 not on a date; durations are rough guides for one founder working with agents.
 What 1.0 contains is [QOR-0007](decisions/QOR-0007-what-1-0-ships.md). The

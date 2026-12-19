@@ -10,7 +10,7 @@ record supersedes it, and both say so.
 
 | Record | Decision | Status |
 |--------|----------|--------|
-| [QOR-0001](QOR-0001-one-rulebook-and-one-decision-log.md) | One rulebook (`AGENTS.md`) and this one log; three series: QOR, QTOS, Demiurge ADR | Accepted 2026-10-26 |
+| [QOR-0001](QOR-0001-one-rulebook-and-one-decision-log.md) | One rulebook (`AGENTS.md`) and this one log; three series: QOR, QTOS, Demiurge ADR | Accepted 2026-10-26; decision 1 amended for QQ by QOR-0031 |
 | [QOR-0002](QOR-0002-one-repository-from-qtos-and-demiurge.md) | One private repository from QTOS's history; QQ, ARQADE and QOR Media carried with theirs at upstream paths; the network stays in demiurge-chain | Accepted 2026-10-26; decision 3 superseded by QOR-0015 for the products |
 | [QOR-0003](QOR-0003-the-qor-core-at-a-pinned-commit.md) | The QOR core is built from demiurge-chain at a pinned commit, never copied; reached only through its bridge; a service of its own on the device | Accepted 2026-10-26 |
 | [QOR-0004](QOR-0004-the-base-image-is-fedora-atomic.md) | The image is built on Fedora Atomic with bootc: NVIDIA open modules, Mesa, whole-image updates with rollback; Yocto retired | Accepted 2026-10-26; limited Q Pi development-edition exception in QOR-0025 |
@@ -39,7 +39,8 @@ record supersedes it, and both say so.
 | [QOR-0027](QOR-0027-the-homepage-lives-in-qor-os.md) | QOR-MATRIX/QOR-OS owns `site/`; existing Astra Matrix / qor builds `main` with QORSYNC.DEV canonical. Network/core ownership stays upstream | Accepted 2026-11-13; supersedes QOR-0002 decision 4 for the homepage |
 | [QOR-0028](QOR-0028-plan-one-canonical-development-repository.md) | Plan one canonical development repository for QOR OS, Q Pi, Demiurge Chain, ARQADE and associated systems after the current milestone is reviewable; preserve existing boundaries pending a separate migration decision | Accepted for planning only 2026-11-14; no migration authorized, no earlier decision superseded |
 | [QOR-0029](QOR-0029-qoros-info-os-website.md) | QOROS.info is the OS website. Keep its build, candidate and domain approval independent of the ecosystem homepage. | Accepted 2026-11-26 |
-| [QOR-0030](QOR-0030-bare-metal-first.md) | Bare metal first: the working tree is the operating system only; QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK set aside whole at the tag `parked/2026-12-18`; Phase 3's boot path before Phase 2; release readiness requires Prism on bare metal on a graphics card | Accepted 2026-12-18 |
+| [QOR-0030](QOR-0030-bare-metal-first.md) | Bare metal first: the working tree is the operating system only; QQ, ARQADE, QOR Media, Qonsole, Q Pi and the SDK set aside whole at the tag `parked/2026-12-18`; Phase 3's boot path before Phase 2; release readiness requires Prism on bare metal on a graphics card | Accepted 2026-12-18; order of work paused by QOR-0031 |
+| [QOR-0031](QOR-0031-qq-rebuilt-without-qt.md) | QQ rebuilt without Qt in the private repository `QOR-MATRIX/qq`, rules first (Rust core running ARQADE's `.mjs` rules in QuickJS, pinned Bevy drawing); QOR OS and Qt work pause; QQ keeps its own QQ-NNNN records | Accepted 2026-12-19 |
 
 ## QTOS (inherited)
 
